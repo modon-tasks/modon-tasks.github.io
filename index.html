@@ -284,6 +284,23 @@ html.app .topsafe{display:block}
 .wbox{display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.08)}
 .wbox .wl{font-size:12.5px;color:var(--sky);font-weight:700}
 .wbox .pick button{min-height:38px;padding:6px 14px;font-size:14px}
+.trow{display:flex;align-items:center;gap:8px;min-width:0}
+.trow .chips{flex:1;min-width:0}
+.srow{display:flex;gap:8px;min-width:0}
+.srow select{flex:1;min-width:0}
+.addb{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 12px;background:var(--g1);border:1px dashed rgba(150,217,232,.6);color:var(--sky);font-size:14px;font-weight:700;border-radius:999px;transition:background-color .2s}
+.addb svg{width:16px;height:16px}
+.addb:hover{background:var(--g2)}
+.srow .addb{border-radius:12px;min-height:44px}
+.adlg{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(4,14,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.adlg[hidden]{display:none}
+.abox{width:min(360px,100%);display:grid;gap:12px;padding:20px;background:rgba(11,35,64,.92);border:1px solid var(--edge);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.abox h4{margin:0;font-size:18px}
+.abox input{border:1px solid var(--edge);background:var(--g1);padding:10px 12px;font-size:16px;min-height:46px;width:100%;color:var(--ink);border-radius:12px;font-family:inherit}
+.abox input:focus{border-color:var(--sky);outline:0}
+.abox input[hidden]{display:none}
+#aErr{min-height:18px;color:var(--red);font-size:14px}
+.ab{display:flex;gap:8px}.ab .ghost{border-radius:12px}
 /* ===== التقارير ===== */
 .rf.rp svg{width:23px;height:23px}
 #rep .fb{gap:14px}
@@ -359,9 +376,9 @@ body.side .sheet{transform:none;position:static;min-height:100vh;width:auto}
   <div class="ttl"><h1>متابعة المهام</h1><small>قسم الهوية والمحتوى</small></div>
 </header>
 <div class="flt">
-  <div class="chips" id="team" role="group" aria-label="المصمم"></div>
+  <div class="trow"><div class="chips" id="team" role="group" aria-label="المصمم"></div><button type="button" class="addb" id="addDesBtn" title="إضافة مصمم" aria-label="إضافة مصمم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مصمم</span></button></div>
   <div class="row2">
-    <select id="reqF" aria-label="طلب من"></select>
+    <div class="srow"><select id="reqF" aria-label="طلب من"></select><button type="button" class="addb" id="addSupBtn" title="إضافة مشرف" aria-label="إضافة مشرف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>مشرف</span></button></div>
     <input type="search" id="q" placeholder="بحث في المهام" aria-label="بحث">
   </div>
 </div>
@@ -382,12 +399,16 @@ body.side .sheet{transform:none;position:static;min-height:100vh;width:auto}
       <div class="r2"><label style="display:grid;gap:4px;font-size:13px">من تاريخ<input type="date" id="rFrom"></label><label style="display:grid;gap:4px;font-size:13px">إلى تاريخ<input type="date" id="rTo"></label></div></div>
     <div id="repOut"></div>
     <button class="save" id="repPdf">إصدار التقرير PDF</button>
-    <div class="rsec"><h4>إدارة الفريق</h4>
-      <span class="lbl">إضافة مصمم</span><div class="addp"><input id="nDes" placeholder="اسم المصمم" maxlength="40"><button id="addDes">إضافة</button></div>
-      <span class="lbl">إضافة مشرف (طلب من)</span><div class="addp"><input id="nSup" placeholder="اسم المشرف" maxlength="40"><button id="addSup">إضافة</button></div></div>
   </div>
 </section>
 <div id="printDoc" aria-hidden="true"></div>
+<div class="adlg" id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adT"><form class="abox" id="aForm" autocomplete="off">
+  <h4 id="adT">إضافة مصمم</h4>
+  <input id="aName" maxlength="40" placeholder="الاسم">
+  <input id="aPw" type="password" placeholder="كلمة مرور التقارير" aria-label="كلمة مرور التقارير">
+  <div id="aErr" role="alert"></div>
+  <div class="ab"><button type="submit" class="save" id="aGo">إضافة</button><button type="button" class="ghost" id="aX">إلغاء</button></div>
+</form></div>
 
 <section class="sheet" id="sheet" aria-hidden="true">
   <div class="sh"><h3 id="fTitleH">مهمة جديدة</h3><button class="x" id="close" aria-label="إغلاق">×</button></div>
@@ -684,20 +705,38 @@ function repPdf() {
   const t = document.title; document.title = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date()));
   setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 800); }, 60);
 }
-async function addPerson(kind) {
-  const inp = $(kind === "designer" ? "nDes" : "nSup"), btn = $(kind === "designer" ? "addDes" : "addSup"), name = inp.value.trim();
-  if (!name) { inp.focus(); return; }
-  btn.disabled = true;
-  try { const nd = await call("apiAddPerson", {kind, name, pw: repPw}); Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters}); inp.value = ""; render(); drawRep(); toast(kind === "designer" ? "تمت إضافة المصمم" : "تمت إضافة المشرف"); }
-  catch (err) { const m = String(err && err.message || err); if (/pw/.test(m)) { repPw = ""; openRep(); } toast(/pw/.test(m) ? "انتهت صلاحية كلمة المرور، أدخلها من جديد" : /exists/.test(m) ? "الاسم موجود من قبل" : "تعذّرت الإضافة"); }
-  btn.disabled = false;
+let aKind = "designer";
+function openAdd(kind) {
+  aKind = kind; $("adT").textContent = kind === "designer" ? "إضافة مصمم" : "إضافة مشرف";
+  $("aName").placeholder = kind === "designer" ? "اسم المصمم" : "اسم المشرف";
+  $("aName").value = ""; $("aErr").textContent = ""; $("aPw").value = ""; $("aPw").hidden = !!repPw;
+  $("adlg").hidden = false; setTimeout(() => $("aName").focus(), 50);
+}
+function closeAdd() { $("adlg").hidden = true; }
+async function addPerson(e) {
+  e.preventDefault();
+  const name = $("aName").value.trim(), pw = repPw || $("aPw").value.trim();
+  if (!name) { $("aName").focus(); return; }
+  if (!pw) { $("aPw").focus(); return; }
+  $("aGo").disabled = true; $("aErr").textContent = "";
+  try {
+    const nd = await call("apiAddPerson", {kind: aKind, name, pw});
+    repPw = pw; Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters});
+    closeAdd(); render(); toast(aKind === "designer" ? "تمت إضافة المصمم: " + name : "تمت إضافة المشرف: " + name);
+  } catch (err) {
+    const m = String(err && err.message || err);
+    if (/pw/.test(m)) { repPw = ""; $("aPw").hidden = false; }
+    $("aErr").textContent = /pw/.test(m) ? "كلمة المرور غير صحيحة" : /exists/.test(m) ? "الاسم موجود من قبل" : /locked/.test(m) ? "محاولات كثيرة، جرّب بعد ربع ساعة" : "تعذّرت الإضافة";
+  }
+  $("aGo").disabled = false;
 }
 $("repBtn").onclick = openRep; $("repClose").onclick = closeRep; $("repForm").onsubmit = repUnlock;
 $("rWho").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n;
   if (n === "الكل") rSel.clear(); else if (rSel.has(n)) rSel.delete(n); else rSel.add(n); drawRep(); };
 $("rFrom").onchange = drawRep; $("rTo").onchange = drawRep;
 $("repPdf").onclick = repPdf;
-$("addDes").onclick = () => addPerson("designer"); $("addSup").onclick = () => addPerson("supervisor");
+$("addDesBtn").onclick = () => openAdd("designer"); $("addSupBtn").onclick = () => openAdd("supervisor");
+$("aForm").onsubmit = addPerson; $("aX").onclick = closeAdd; $("adlg").onclick = e => { if (e.target.id === "adlg") closeAdd(); };
 
 $("refresh").onclick = () => refresh(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !D.sidebar) closeF(); });
