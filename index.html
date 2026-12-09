@@ -271,11 +271,19 @@ html.app .topsafe{display:block}
 .bar .tools{display:none}
 @media(min-width:900px){.fabs{inset-inline-end:32px;bottom:28px}}
 
-.act.wb svg{width:20px;height:20px}
+.tkc{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 0}
+.tkc+.tm{padding-top:4px}
+.cb{display:inline-flex;align-items:center;gap:6px;min-width:34px;min-height:34px;padding:0 7px;justify-content:center;background:var(--g1);border:1px solid var(--edge);color:var(--soft);border-radius:10px;transition:background-color .2s,color .2s,border-color .2s}
+.cb svg{width:18px;height:18px}
+.cb:hover{color:#fff;background:var(--g2)}
+.cb.del:hover{color:var(--red);border-color:rgba(255,154,154,.45)}
+.cb.del span{display:none;font-size:12.5px;font-weight:700}
+.cb.del[data-c="1"]{color:var(--red);background:rgba(255,154,154,.14);border-color:rgba(255,154,154,.6)}
+.cb.del[data-c="1"] span{display:inline}
+.tk:has(.wbox:not([hidden])) .cb[data-a=who]{color:var(--navy);background:rgba(150,217,232,.92);border-color:#fff}
 .wbox{display:grid;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.08)}
 .wbox .wl{font-size:12.5px;color:var(--sky);font-weight:700}
 .wbox .pick button{min-height:38px;padding:6px 14px;font-size:14px}
-.wdel{justify-self:start;background:rgba(255,154,154,.12);border:1px solid rgba(255,154,154,.45);color:var(--red);min-height:38px;padding:6px 16px;font-size:14px;border-radius:12px}
 /* ===== التقارير ===== */
 .rf.rp svg{width:23px;height:23px}
 #rep .fb{gap:14px}
@@ -536,12 +544,12 @@ function card(x) {
   const pk = si >= 1 && si <= 3 ? ks[si - 1] : null, pz = pk && D.statuses.find(z => z.k === pk);
   const back = pz ? `<button class="act mv nx pv" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true">→</em><span>${esc(SHORT[pz.k] || pz.k)}</span></button>` : "";
   return `<article class="tk${open ? " open" : ""}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
+  <div class="tkc"><button type="button" class="cb" data-a="who" title="نقل المهمة لمصمم آخر" aria-label="نقل المهمة لمصمم آخر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 9h5m-2-2 2 2-2 2"/></svg></button><button type="button" class="cb del" data-a="delq" title="حذف المهمة" aria-label="حذف المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>تأكيد الحذف</span></button></div>
   <div class="tm" role="button" tabindex="0" data-a="edit"><b>${esc(x.title)}</b>
   <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div>
   <div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
-  <button class="act wb" data-a="who" title="نقل لمصمم آخر أو حذف" aria-label="نقل لمصمم آخر أو حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 9h5m-2-2 2 2-2 2"/></svg></button>
   ${back}${moves}</div>
-  <div class="wbox" hidden><span class="wl">نقل المهمة إلى</span><div class="pick">${D.team.filter(n => n !== x.who).map(n => `<button type="button" data-a="setwho" data-to="${esc(n)}">${esc(n)}</button>`).join("")}</div><button type="button" class="wdel" data-a="delq">حذف المهمة</button></div>
+  <div class="wbox" hidden><span class="wl">نقل المهمة إلى</span><div class="pick">${D.team.filter(n => n !== x.who).map(n => `<button type="button" data-a="setwho" data-to="${esc(n)}">${esc(n)}</button>`).join("")}</div></div>
   <div class="nbox"${open ? "" : " hidden"}>${lines.length ? `<ul>${lines.map(l => `<li style="--j:${lines.indexOf(l)}">${esc(l)}</li>`).join("")}</ul>` : `<p class="nn">لا توجد ملاحظات بعد</p>`}
   <div class="nadd"><input placeholder="أضف ملاحظة على هذه المرحلة" aria-label="ملاحظة جديدة" data-note="${esc(x.id)}"><button class="act addn" data-a="addnote">إضافة</button></div></div>
   </article>`;
@@ -726,7 +734,7 @@ $("board").onclick = e => {
   else if (a.dataset.a === "who") { const b = c.querySelector(".wbox"); b.hidden = !b.hidden; }
   else if (a.dataset.a === "setwho") { const to = a.dataset.to; c.classList.add("moving"); setTimeout(() => quick(x, {who: to}, "نُقلت المهمة إلى: " + to, true), 230); }
   else if (a.dataset.a === "delq") {
-    if (a.dataset.c !== "1") { a.dataset.c = "1"; a.textContent = "اضغط مرة ثانية للتأكيد"; setTimeout(() => { a.dataset.c = ""; a.textContent = "حذف المهمة"; }, 3000); return; }
+    if (a.dataset.c !== "1") { a.dataset.c = "1"; setTimeout(() => { a.dataset.c = ""; }, 3000); return; }
     c.classList.add("moving");
     call("apiDelete", x.id).then(nd => { D.tasks = nd.tasks; undo = x; render(); toast("تم حذف المهمة", true); }).catch(() => { c.classList.remove("moving"); toast("تعذّر الحذف"); });
   }
