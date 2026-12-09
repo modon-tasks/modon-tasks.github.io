@@ -285,7 +285,8 @@ html.app .topsafe{display:block}
 .wbox .wl{font-size:12.5px;color:var(--sky);font-weight:700}
 .wbox .pick button{min-height:38px;padding:6px 14px;font-size:14px}
 .trow{display:flex;align-items:center;gap:8px;min-width:0}
-.trow .chips{flex:1;min-width:0}
+.trow .chips{flex:0 1 auto;min-width:0;margin-inline-end:0}
+.chip .car{width:15px;height:15px;margin-inline-start:-2px;opacity:.8}
 .srow{display:flex;gap:8px;min-width:0}
 .srow select{flex:1;min-width:0}
 .addb{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:42px;padding:0 12px;background:var(--g1);border:1px dashed rgba(150,217,232,.6);color:var(--sky);font-size:14px;font-weight:700;border-radius:999px;transition:background-color .2s}
@@ -391,7 +392,7 @@ body.side .sheet{transform:none;position:static;min-height:100vh;width:auto}
   <div class="sh"><h3>التقارير</h3><button class="x" id="repClose" aria-label="إغلاق">×</button></div>
   <div class="fb" id="repLock">
     <span class="lockic"><svg viewBox="0 0 24 24" fill="none" stroke="#96D9E8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-    <p>قسم التقارير وإدارة الفريق محمي بكلمة مرور</p>
+    <p>إصدار التقارير محمي بكلمة مرور</p>
     <form id="repForm" autocomplete="off"><input id="repPw" type="password" aria-label="كلمة مرور التقارير" placeholder="كلمة المرور"><button class="save" id="repGo" type="submit">دخول</button><div id="repErr" role="alert"></div></form>
   </div>
   <div class="fb" id="repBody" hidden>
@@ -405,7 +406,6 @@ body.side .sheet{transform:none;position:static;min-height:100vh;width:auto}
 <div class="adlg" id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adT"><form class="abox" id="aForm" autocomplete="off">
   <h4 id="adT">إضافة مصمم</h4>
   <input id="aName" maxlength="40" placeholder="الاسم">
-  <input id="aPw" type="password" placeholder="كلمة مرور التقارير" aria-label="كلمة مرور التقارير">
   <div id="aErr" role="alert"></div>
   <div class="ab"><button type="submit" class="save" id="aGo">إضافة</button><button type="button" class="ghost" id="aX">إلغاء</button></div>
 </form></div>
@@ -442,10 +442,11 @@ const parse = s => { const [a, b, c] = (s || "").split("-").map(Number); return 
 const fD = new Intl.DateTimeFormat("ar-SA-u-nu-latn-ca-gregory", {day: "numeric", month: "long"});
 const fT = new Intl.DateTimeFormat("ar-SA-u-nu-latn-ca-gregory", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
 const showD = s => { const d = parse(s); return d ? fD.format(d) : "—"; };
+let teamOpen = false;
 const GS = typeof google !== "undefined" && google.script && google.script.run;
 
 let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", undo = null, busy = false;
-try { who = localStorage.getItem("mt-who") || who; lane = localStorage.getItem("mt-lane") || lane; } catch (e) {}
+try { lane = localStorage.getItem("mt-lane") || lane; } catch (e) {}
 
 $("logo").innerHTML = IC.logo;
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app");
@@ -531,9 +532,11 @@ function countUp() {
 }
 function _render() {
   const all = D.tasks;
-  $("team").innerHTML = ["الكل"].concat(D.team).map(n => {
+  const tNames = teamOpen ? ["الكل"].concat(D.team) : [who];
+  $("team").innerHTML = tNames.map(n => {
     const c = n === "الكل" ? all.length : all.filter(x => x.who === n).length;
-    return `<button class="chip pl" data-w="${esc(n)}" aria-pressed="${who === n}">${esc(n)}<i>${c}</i></button>`;
+    const car = !teamOpen ? `<svg class="car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>` : "";
+    return `<button class="chip pl" data-w="${esc(n)}" aria-pressed="${who === n}"${!teamOpen ? ' aria-expanded="false" title="اختيار مصمم"' : ""}>${esc(n)}<i>${c}</i>${car}</button>`;
   }).join("");
   $("reqF").innerHTML = [["الكل", "طلب من: الكل"]].concat(D.requesters.map(r => [r, "طلب من: " + r])).map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
   $("reqF").value = req;
@@ -709,24 +712,22 @@ let aKind = "designer";
 function openAdd(kind) {
   aKind = kind; $("adT").textContent = kind === "designer" ? "إضافة مصمم" : "إضافة مشرف";
   $("aName").placeholder = kind === "designer" ? "اسم المصمم" : "اسم المشرف";
-  $("aName").value = ""; $("aErr").textContent = ""; $("aPw").value = ""; $("aPw").hidden = !!repPw;
+  $("aName").value = ""; $("aErr").textContent = "";
   $("adlg").hidden = false; setTimeout(() => $("aName").focus(), 50);
 }
 function closeAdd() { $("adlg").hidden = true; }
 async function addPerson(e) {
   e.preventDefault();
-  const name = $("aName").value.trim(), pw = repPw || $("aPw").value.trim();
+  const name = $("aName").value.trim();
   if (!name) { $("aName").focus(); return; }
-  if (!pw) { $("aPw").focus(); return; }
   $("aGo").disabled = true; $("aErr").textContent = "";
   try {
-    const nd = await call("apiAddPerson", {kind: aKind, name, pw});
-    repPw = pw; Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters});
+    const nd = await call("apiAddPerson", {kind: aKind, name});
+    Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters});
     closeAdd(); render(); toast(aKind === "designer" ? "تمت إضافة المصمم: " + name : "تمت إضافة المشرف: " + name);
   } catch (err) {
     const m = String(err && err.message || err);
-    if (/pw/.test(m)) { repPw = ""; $("aPw").hidden = false; }
-    $("aErr").textContent = /pw/.test(m) ? "كلمة المرور غير صحيحة" : /exists/.test(m) ? "الاسم موجود من قبل" : /locked/.test(m) ? "محاولات كثيرة، جرّب بعد ربع ساعة" : "تعذّرت الإضافة";
+    $("aErr").textContent = /exists/.test(m) ? "الاسم موجود من قبل" : "تعذّرت الإضافة";
   }
   $("aGo").disabled = false;
 }
@@ -740,7 +741,9 @@ $("aForm").onsubmit = addPerson; $("aX").onclick = closeAdd; $("adlg").onclick =
 
 $("refresh").onclick = () => refresh(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !D.sidebar) closeF(); });
-$("team").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; animNext = true; who = b.dataset.w; try { localStorage.setItem("mt-who", who); } catch (_) {} render(); };
+$("team").onclick = e => { const b = e.target.closest(".chip"); if (!b) return;
+  if (!teamOpen) { teamOpen = true; render(); return; }
+  animNext = true; who = b.dataset.w; teamOpen = false; try { localStorage.setItem("mt-who", who); } catch (_) {} render(); };
 $("reqF").onchange = e => { animNext = true; req = e.target.value; render(); };
 $("q").oninput = e => { q = e.target.value.trim(); render(); };
 $("nav").onclick = e => { const b = e.target.closest("button"); if (!b) return; animNext = true; lane = b.dataset.s; try { localStorage.setItem("mt-lane", lane); } catch (_) {} render(); window.scrollTo(0, 0); };
