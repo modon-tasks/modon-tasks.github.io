@@ -470,6 +470,29 @@ html{background:#040c18}
  .lane h2{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:20px;margin-bottom:12px}
 }
 .toast button{color:var(--sky)}
+
+/* ===== بطاقات المهام على نمط النموذج (زجاج داكن شفاف + خط ضوء على الحافة) ===== */
+.tk{border-radius:26px!important;border:1px solid rgba(255,255,255,.08)!important;
+ background:radial-gradient(rgba(255,255,255,.07) .7px,transparent 1px) 0 0/12px 12px,linear-gradient(180deg,rgba(14,30,52,.5),rgba(6,16,32,.55))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px rgba(0,0,0,.35)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tk::after{content:"";position:absolute;inset:0;width:auto;top:0;bottom:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(225deg,color-mix(in srgb,var(--c) 90%,#fff) 0%,color-mix(in srgb,var(--c) 35%,transparent) 22%,transparent 48%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.tk:hover{border-color:rgba(255,255,255,.14)!important}
+.tm{display:flex;align-items:flex-start;gap:12px;padding:16px 16px 12px}
+.tx{flex:1;min-width:0}
+.tk b{font-size:16px}
+.ttile{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
+ background:color-mix(in srgb,var(--c) 18%,rgba(4,14,28,.6));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
+ box-shadow:0 0 18px color-mix(in srgb,var(--c) 12%,transparent)}
+.ttile .ic{width:22px;height:22px}
+.ttile .ic [stroke]:not([stroke=none]){stroke:color-mix(in srgb,var(--c) 70%,#fff)}
+.acts{border-top:0;padding:4px 14px 14px;gap:6px}
+.act,.cb{border-radius:13px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.025)!important;min-width:40px;min-height:40px}
+.act:hover,.cb:hover{background:rgba(255,255,255,.07)!important;transform:none}
+.nx{border-radius:999px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.025)!important;box-shadow:none!important;min-height:40px;padding:4px 12px}
+.nx.pv{border-color:rgba(255,255,255,.07)!important}
+.lane{background:linear-gradient(180deg,rgba(14,30,52,.28),rgba(6,16,32,.22))}
 </style>
 </head>
 <body>
@@ -676,8 +699,8 @@ function card(x) {
   const pk = si >= 1 && si <= 3 ? ks[si - 1] : null, pz = pk && D.statuses.find(z => z.k === pk);
   const back = pz ? `<button class="act mv nx pv" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true">→</em><span>${esc(SHORT[pz.k] || pz.k)}</span></button>` : "";
   return `<article class="tk${open ? " open" : ""}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
-  <div class="tm" role="button" tabindex="0" data-a="edit"><b>${esc(x.title)}</b>
-  <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div>
+  <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>
+  <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div></div>
   <div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
   ${back}${moves}<span class="tools2"><button type="button" class="cb" data-a="who" title="نقل المهمة لمصمم آخر" aria-label="نقل المهمة لمصمم آخر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 9h5m-2-2 2 2-2 2"/></svg></button><button type="button" class="cb del" data-a="delq" title="حذف المهمة" aria-label="حذف المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>تأكيد الحذف</span></button></span></div>
   <div class="wbox" hidden><span class="wl">نقل المهمة إلى</span><div class="mlist">${D.team.filter(n => n !== x.who).map(n => `<button type="button" data-a="setwho" data-to="${esc(n)}"><i>${esc(n.slice(0, 1))}</i><span>${esc(n)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>`).join("")}</div></div>
