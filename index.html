@@ -452,11 +452,12 @@ $("logo").innerHTML = IC.logo;
 if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("app");
 document.querySelectorAll("[data-i]").forEach(e => e.innerHTML = IC[e.dataset.i] || "");
 
-function call(fn, arg) {
-  const k = localStorage.getItem("mt-key");
-  if (!k) return Promise.reject(new Error("auth"));
+function call(fn, arg, code) {
+  // الرمز يُرسل مرة وحدة فقط (من شاشة الدخول)، وباقي الطلبات تستخدم مفتاح الجهاز
+  const k = code || localStorage.getItem("mt-key");
+  if (!k) return Promise.reject(new Error("nokey"));
   return fetch(API, {method: "POST", body: JSON.stringify({fn, arg, k})}).then(x => x.json()).then(d => {
-    if (d.error === "auth") { lockOut(); throw new Error("auth"); }
+    if (d.error === "auth") { if (!code && localStorage.getItem("mt-key") === k) lockOut(); throw new Error("auth"); }
     if (d.error) throw new Error(d.error);
     if (d.token) { localStorage.setItem("mt-key", d.token); delete d.token; } // بعد أول دخول بالرمز، الجهاز يحفظ مفتاحه (صالح سنة) بدل الرمز
     if (d.statuses) try { localStorage.setItem("mt-cache", JSON.stringify(d)); } catch (e) {}
@@ -475,8 +476,7 @@ async function unlock(e) {
   e.preventDefault();
   const k = $("gCode").value.trim(); if (!k) return;
   $("gBtn").disabled = true; $("gErr").textContent = "";
-  localStorage.setItem("mt-key", k);
-  try { const nd = await call("apiGet"); Object.assign(D, nd); render(); $("gate").classList.remove("on"); $("gCode").value = ""; }
+  try { const nd = await call("apiGet", null, k); Object.assign(D, nd); render(); $("gate").classList.remove("on"); $("gCode").value = ""; }
   catch (err) {
     $("gErr").textContent = err.message === "auth" ? "الرمز غير صحيح أو انتهى" : err.message === "locked" ? "محاولات كثيرة، جرّب بعد ربع ساعة" : "تعذّر الاتصال، جرّب مرة ثانية";
     $("gCode").select();
