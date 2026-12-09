@@ -346,6 +346,7 @@ function call(fn, arg) {
   return fetch(API, {method: "POST", body: JSON.stringify({fn, arg, k})}).then(x => x.json()).then(d => {
     if (d.error === "auth") { lockOut(); throw new Error("auth"); }
     if (d.error) throw new Error(d.error);
+    if (d.token) { localStorage.setItem("mt-key", d.token); delete d.token; } // بعد أول دخول بالرمز، الجهاز يحفظ مفتاحه (صالح سنة) بدل الرمز
     try { localStorage.setItem("mt-cache", JSON.stringify(d)); } catch (e) {}
     return d;
   });
@@ -365,7 +366,7 @@ async function unlock(e) {
   localStorage.setItem("mt-key", k);
   try { const nd = await call("apiGet"); Object.assign(D, nd); render(); $("gate").classList.remove("on"); $("gCode").value = ""; }
   catch (err) {
-    $("gErr").textContent = err.message === "auth" ? "الرمز غير صحيح" : err.message === "locked" ? "محاولات كثيرة، جرّب بعد ربع ساعة" : "تعذّر الاتصال، جرّب مرة ثانية";
+    $("gErr").textContent = err.message === "auth" ? "الرمز غير صحيح أو انتهى" : err.message === "locked" ? "محاولات كثيرة، جرّب بعد ربع ساعة" : "تعذّر الاتصال، جرّب مرة ثانية";
     $("gCode").select();
   }
   $("gBtn").disabled = false;
