@@ -823,6 +823,11 @@ body:not(.side) #q{padding-inline-start:40px;background-image:url("data:image/sv
  body:not(.side) .bar .ttl,body:not(.side) #cbar{display:none}
  body:not(.side) .bar{grid-template-areas:"lg acts";padding-bottom:0}
 }
+/* tab bar: icons only, the name stays for screen readers and as a tooltip */
+body:not(.side) .nav button{font-size:0!important;gap:0}
+body:not(.side) .nav button .ic{width:26px;height:26px}
+body:not(.side) .nav .bd{font-size:11px}
+body:not(.side) .nav.mini button .ic{translate:none}
 @media(max-width:899px) and (display-mode:standalone){body:not(.side) .bar{padding-top:8px}}
 html.app body:not(.side) .bar{padding-top:8px}
 @media(max-width:359px){body:not(.side) .bar .acts{gap:4px}body:not(.side) .bar .acts .rf{width:40px;height:40px}body:not(.side) .bar h1{font-size:26px}}
@@ -1513,6 +1518,13 @@ function demoCall(fn, arg) {
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
   if (nav) nav.addEventListener("click", () => nav.classList.remove("mini"));
+  /* icon-only tabs: give each tab its name as a tooltip and spoken label */
+  const label = () => { if (!nav) return; nav.querySelectorAll("button").forEach(b => {
+    const t = [...b.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join("").trim();
+    const n = b.querySelector(".bd"); const l = t + (n ? " (" + n.textContent + ")" : "");
+    if (t && b.title !== l) { b.title = l; b.setAttribute("aria-label", l); } }); };
+  if (nav && typeof MutationObserver === "function") new MutationObserver(label).observe(nav, {childList: true, subtree: true});
+  label();
   onScroll();
 
   /* the page steps back while a sheet is open, and follows the sheet while it is dragged */
