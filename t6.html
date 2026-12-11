@@ -1480,6 +1480,7 @@ async function repPdf() {
     downloadPdf(f); repBtn("حفظ PDF"); toast("تم حفظ التقرير");
   } catch (err) { repBtn("حفظ PDF"); toast("تعذّر تجهيز الملف، جرّب مرة ثانية"); }
 }
+window.__t = {get D() { return D; }, repHtml, loadPdfLib, PDF_OPT};
 let aKind = "designer";
 function openAdd(kind) {
   aKind = kind; $("adT").textContent = kind === "designer" ? "إضافة مصمم" : "إضافة مشرف";
@@ -2124,6 +2125,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 addEventListener("load", () => setTimeout(async () => {
   const out = document.createElement("div"); out.id = "T"; out.style.cssText = "position:fixed;inset:0;z-index:99999;background:#777;overflow:auto;padding:10px;direction:ltr"; document.body.appendChild(out);
   try {
+    const D = __t.D, repHtml = __t.repHtml, loadPdfLib = __t.loadPdfLib, PDF_OPT = __t.PDF_OPT;
     const base = D.tasks.slice(); let k = 0; while (D.tasks.length < 45) { const t = {...base[k % base.length]}; t.id = "x" + k; t.title = t.title + " رقم " + k + " لاختبار الصفحات الطويلة"; D.tasks.push(t); k++; }
     await loadPdfLib(); await document.fonts.ready;
     const mk = () => { const d = document.createElement("div"); d.className = "pdfsrc"; d.innerHTML = repHtml(); return d; };
