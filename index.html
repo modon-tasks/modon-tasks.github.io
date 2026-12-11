@@ -924,11 +924,11 @@ body:not(.side) .bar .acts{display:contents!important}
 body:not(.side) .bar #refresh{order:1}body:not(.side) .bar #repBtn{order:2}
 body:not(.side) .bar .lg{order:3;margin-inline:auto;scale:none!important;animation:none!important;opacity:calc(1 - var(--t,0))!important;transform:translateY(calc(var(--t,0) * -10px))!important;transition:opacity .2s,transform .2s!important;pointer-events:none}
 body:not(.side) .bar #bellBtn{order:4}body:not(.side) .bar #themeBtn{order:5}
-body:not(.side) .bar .lg svg{height:46px;width:auto}
+body:not(.side) .bar .lg svg{height:56px;width:auto}
 /* no compact title strip on scroll: the logo just fades away */
 #cbar{display:none!important}
 .bar .lg,.bar .lg *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline:none;background:none}
-@media(min-width:900px){body:not(.side) .bar .lg svg{height:52px}}
+@media(min-width:900px){body:not(.side) .bar .lg svg{height:64px}}
 
 /* the stage path: the four stages in order, each in its colour with its icon and count, and Stopped beside them */
 .path{display:none}
@@ -1008,14 +1008,16 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  body:not(.side) #refresh,body:not(.side) .bar .acts>.rf{display:none!important}
 
  /* the logo gets its full height so nothing sits under it, and search is gone on the phone */
- body:not(.side) .bar .lg{height:46px!important}
+ body:not(.side) .bar .lg{height:56px!important}
  body:not(.side) .bar{padding-bottom:12px!important}
  body:not(.side) #q{display:none!important}
- @media(min-width:900px){body:not(.side) .bar .lg{height:52px!important}}
+ @media(min-width:900px){body:not(.side) .bar .lg{height:64px!important}}
  body:not(.side) .row2{grid-template-columns:minmax(0,1fr)!important}
  /* one menu button with three lines, above the add-task button; the other buttons open above it */
  body:not(.side) .fabs{flex-direction:column;align-items:center;gap:12px}
  body:not(.side) #mwrap{display:grid;place-items:center;position:relative}
+ /* no glass ring around the menu and add buttons */
+ body:not(.side) #fabs .rf::before,body:not(.side) #fabs .fab::before{display:none!important}
  body:not(.side) #menuBtn{display:grid;place-items:center;position:relative;width:46px!important;height:46px!important;border-radius:999px}
  body:not(.side) #menuBtn svg{width:24px;height:24px}
  body:not(.side) #menuBtn .l{transition:transform .45s var(--iosb,ease),opacity .2s;transform-origin:128px 128px}
