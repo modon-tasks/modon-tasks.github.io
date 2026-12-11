@@ -1154,6 +1154,13 @@ let teamOpen = false;
 const GS = typeof google !== "undefined" && google.script && google.script.run;
 
 let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", undo = null, busy = false;
+/* designers show in this order: Nader first, Ali last, the others as the sheet lists them (the sheet itself is not changed) */
+(() => {
+  const rank = n => { n = String(n || "").trim(); return n === "نادر" ? 0 : n === "علي" ? 2 : 1; };
+  const ord = a => (Array.isArray(a) ? a : []).map((n, i) => [n, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
+  let t = ord(D.team);
+  Object.defineProperty(D, "team", {get: () => t, set: v => { t = ord(v); }, enumerable: true, configurable: true});
+})();
 try { lane = localStorage.getItem("mt-lane") || lane; } catch (e) {}
 
 $("logo").innerHTML = IC.logo;
