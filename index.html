@@ -786,7 +786,10 @@ html.lens.m-light body:not(.side) .fabs .rf{background:rgba(255,255,255,.34)}
  .rf:active,.x:active,.chip:active,.fab:active{scale:none}
  #cbar{transition:opacity .2s}
 }
-@media print{#cbar{display:none!important}}
+.abox.news ul{margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:15px;line-height:1.6}
+.abox.news .sub{margin:0;font-size:14px;color:var(--soft)}
+.abox.news .ab .save{flex:1}
+@media print{#cbar,#newsDlg{display:none!important}}
 </style>
 <style id="layout">
 /* page layout tuned for phones and big screens; spacing on an 8 point grid */
@@ -1660,6 +1663,30 @@ function demoCall(fn, arg) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); else later();
     later();
   }
+
+  /* one-time "what's new" note after this update, with a button that turns on notifications */
+  const NEWS = "mt-news-3";
+  const showNews = () => {
+    if (side() || localStorage.getItem(NEWS) || !localStorage.getItem("mt-key")) return false;
+    const g = $("gate"); if (g && g.classList.contains("on")) return false;
+    const can = "Notification" in window, on = can && Notification.permission === "granted" && localStorage.getItem("mt-notify") === "1";
+    const d = document.createElement("div");
+    d.className = "adlg"; d.id = "newsDlg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "newsT");
+    d.innerHTML = `<div class="abox news"><h4 id="newsT">تحديث جديد لنظام متابعة المهام</h4>
+<ul><li>شكل جديد بنمط زجاج آيفون، مع وضع فاتح وداكن.</li><li>ترتيب أوضح للجوال والكمبيوتر، وأيقونات جديدة.</li><li>خدمة التنبيهات مفعّلة: يصلك تنبيه عند إضافة مهمة أو تغيّر حالتها.</li></ul>
+${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واسمح بها لتصلك على جهازك.</p>` : `<p class="sub">على آيفون: أضف الموقع إلى الشاشة الرئيسية، ثم افتحه من هناك وفعّل التنبيهات من زر الجرس.</p>`}
+<div class="ab">${on || !can ? `<button type="button" class="save" data-n="ok">حسنًا</button>` : `<button type="button" class="save" data-n="on">فعّل التنبيهات</button><button type="button" class="ghost" data-n="ok">لاحقًا</button>`}</div></div>`;
+    document.body.appendChild(d);
+    const done = () => { try { localStorage.setItem(NEWS, "1"); } catch (e) {} d.remove(); };
+    d.addEventListener("click", e => {
+      const b = e.target.closest("[data-n]");
+      if (b && b.dataset.n === "on") { done(); const bell = $("bellBtn"); if (bell) bell.click(); }
+      else if (b || e.target === d) done();
+    });
+    return true;
+  };
+  if (!showNews()) { let tries = 0; const iv = setInterval(() => { if (showNews() || ++tries > 40) clearInterval(iv); }, 1500); }
+
 }
 </script>
 </body>
