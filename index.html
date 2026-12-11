@@ -971,7 +971,6 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  body:not(.side) .lane h2 .ic svg.o{display:none}body:not(.side) .lane h2 .ic svg.f{display:block}
  body:not(.side) .lane h2 .n{margin-inline-start:auto;background:var(--k)!important;color:#fff!important;border:0!important;min-width:28px;line-height:26px;font-size:13px}
  body:not(.side) .lane[data-st=stop] h2{border-style:dashed!important}
- body:not(.side) .lane h2 .stp{font-size:11px;font-weight:600;opacity:.75;display:block;line-height:1.1}
  body:not(.side) .lane h2 .nm{display:grid;min-width:0}
  body:not(.side) .lane h2 .nm b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
@@ -1184,9 +1183,7 @@ function _render() {
     if (hidden) a = a.slice(0, s.cap);
     const mb = s.cap && tot > s.cap ? `<button class="more" id="moreBtn">${more ? "إخفاء الأقدم" : "عرض المزيد (" + hidden + ")"}</button>` : "";
     card.i = 0; const body = tot ? a.map(card).join("") + mb : `<div class="empty">${ic(ICK[s.k])}لا توجد مهام هنا</div>`;
-    const pi = PATH.indexOf(s.k);
-    const stp = pi >= 0 ? `المرحلة ${pi + 1} من ${PATH.length}` : "خارج المسار";
-    return `<section class="lane dots${lane === s.k ? " on" : ""}" data-st="${ICK[s.k] || "start"}" style="--c:${s.bg}"><h2>${ic(ICK[s.k])}<span class="nm"><span class="stp">${stp}</span><b>${esc(s.title)}</b></span><span class="n">${tot}</span></h2><div class="cards">${body}</div></section>`;
+    return `<section class="lane dots${lane === s.k ? " on" : ""}" data-st="${ICK[s.k] || "start"}" style="--c:${s.bg}"><h2>${ic(ICK[s.k])}<span class="nm"><b>${esc(s.title)}</b></span><span class="n">${tot}</span></h2><div class="cards">${body}</div></section>`;
   }).join("");
 }
 function card(x) {
