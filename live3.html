@@ -1005,6 +1005,55 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  body:not(.side) .lane h2 .nm b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media(prefers-reduced-motion:reduce){.pst{transition:none}}
+
+/* phone: the stage path is the bottom bar (same liquid glass and sliding highlight as before),
+   no strip behind the logo, the other buttons sit behind one menu button */
+#mwrap{display:none}
+@media(max-width:899px){
+ body:not(.side) .path{display:none!important}
+ body:not(.side) .lane h2{display:flex!important}
+ body:not(.side) .nav button[data-st]{overflow:visible}
+ body:not(.side) .nav button[data-st] .ic{width:38px!important;height:38px!important;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;
+  background:color-mix(in srgb,var(--k) 16%,transparent);border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent);color:var(--k);opacity:1!important}
+ body:not(.side) .nav button[data-st] .ic svg{width:20px!important;height:20px!important}
+ body:not(.side) .nav button[data-st=stop] .ic{border-style:dashed}
+ body:not(.side) .nav button[data-st][aria-pressed=true] .ic{background:var(--k);border-color:var(--k);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--k) 45%,transparent)}
+ body:not(.side) .nav button[data-st] .bd{top:4px;inset-inline-start:calc(50% + 10px);box-shadow:0 0 0 2px var(--bg2,rgba(11,35,64,.9))}
+ .m-light body:not(.side) .nav button[data-st] .bd{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+ /* the line that joins one stage to the next, in the two stages' colours */
+ body:not(.side) .nav button[data-st=start]{--b:#3B8FE8}body:not(.side) .nav button[data-st=prog]{--b:#F0A830}body:not(.side) .nav button[data-st=review]{--b:#2FB574}
+ body:not(.side) .nav button[data-st=start]::after,body:not(.side) .nav button[data-st=prog]::after,body:not(.side) .nav button[data-st=review]::after{
+  content:"";position:absolute;z-index:-1;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;inset-inline-end:calc(-50% + 23px);width:calc(100% - 46px);
+  background:linear-gradient(to left,var(--b),var(--k));opacity:.7;pointer-events:none}
+ body:not(.side) .nav.mini button[data-st]::after{top:calc(50% + 9px)}
+ /* Stopped sits apart from the path */
+ body:not(.side) .nav button[data-st=stop]::before{content:"";position:absolute;inset-inline-start:0;top:50%;height:28px;margin-top:-14px;width:1px;background:var(--line,rgba(148,163,184,.35));pointer-events:none}
+
+ /* the top: the logo alone, with no bar behind it */
+ body:not(.side) .bar{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:center!important;position:relative!important}
+ body:not(.side) .bar::before,body:not(.side) .bar::after{display:none!important}
+ body:not(.side) .bar #refresh,body:not(.side) .bar .acts>.rf{display:none!important}
+
+ /* one menu button with three lines, above the add-task button; the other buttons open above it */
+ body:not(.side) .fabs{flex-direction:column;align-items:center;gap:12px}
+ body:not(.side) #mwrap{display:grid;place-items:center;position:relative}
+ body:not(.side) #menuBtn{display:grid;place-items:center;position:relative;width:46px!important;height:46px!important;border-radius:999px}
+ body:not(.side) #menuBtn svg{width:24px;height:24px}
+ body:not(.side) #menuBtn .l{transition:transform .45s var(--iosb,ease),opacity .2s;transform-origin:128px 128px}
+ body:not(.side) #menuBtn[aria-expanded=true] .l1{transform:translateY(64px) rotate(45deg)}
+ body:not(.side) #menuBtn[aria-expanded=true] .l2{opacity:0}
+ body:not(.side) #menuBtn[aria-expanded=true] .l3{transform:translateY(-64px) rotate(-45deg)}
+ body:not(.side) #hpanel{display:flex;flex-direction:column-reverse;align-items:center;gap:10px;position:absolute;bottom:calc(100% + 10px);left:50%;translate:-50% 0;
+  pointer-events:none;visibility:hidden}
+ body:not(.side) #hpanel .rf{width:46px!important;height:46px!important;border-radius:999px;opacity:0;transform:translateY(16px) scale(.6);transition:transform .5s var(--iosb,ease),opacity .25s}
+ body:not(.side) #hpanel.on{pointer-events:auto;visibility:visible}
+ body:not(.side) #hpanel.on .rf{opacity:1;transform:none}
+ body:not(.side) #hpanel.on .rf:nth-child(2){transition-delay:.04s}body:not(.side) #hpanel.on .rf:nth-child(3){transition-delay:.08s}
+ body:not(.side) #hpanel:not(.on){transition:visibility 0s .3s}
+ /* the look button: plain while it follows the device, lit once it is set by hand */
+ html:not([data-tp=auto]) body:not(.side) #hpanel #themeBtn{background:var(--acc,#3B8FE8)!important;border-color:transparent!important;color:#fff}
+ @media(prefers-reduced-motion:reduce){body:not(.side) #hpanel .rf,body:not(.side) #menuBtn .l{transition:none}}
+}
 </style>
 </head>
 <body>
@@ -1561,7 +1610,14 @@ function demoCall(fn, arg) {
     document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", keys, true);
     const sel = menu.querySelector('[aria-checked="true"]'); if (sel) sel.focus({preventScroll: true});
   };
-  if (btn) btn.onclick = () => { menu ? close() : open(); };
+  /* phone: the look button follows the device until pressed, then each press switches between light and dark, and the third press goes back to the device */
+  if (btn) btn.onclick = () => {
+    if (innerWidth < 900 && !document.body.classList.contains("side")) {
+      const dev = mq.matches ? "light" : "dark", t = tp();
+      set(t === "auto" ? (dev === "light" ? "dark" : "light") : t !== dev ? dev : "auto", btn); return;
+    }
+    menu ? close() : open();
+  };
   addEventListener("resize", () => close(true));
   addEventListener("scroll", () => close(), {passive: true});
   /* drag a sheet down by its top bar to close it, like iOS */
@@ -1966,5 +2022,40 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 
 }
 </script>
+<script>
+/* phone: one menu button gathers the reports, notifications and look buttons */
+{
+  const $ = id => document.getElementById(id), R = document.documentElement;
+  const phone = () => innerWidth < 900 && !document.body.classList.contains("side");
+  const bar = document.querySelector(".bar");
+  const mb = document.createElement("button");
+  mb.id = "menuBtn"; mb.type = "button"; mb.className = "rf pl";
+  mb.setAttribute("aria-label", "القائمة"); mb.title = "القائمة";
+  mb.setAttribute("aria-expanded", "false"); mb.setAttribute("aria-controls", "hpanel");
+  mb.innerHTML = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><rect class="l l1" x="40" y="56" width="176" height="16" rx="8"/><rect class="l l2" x="40" y="120" width="176" height="16" rx="8"/><rect class="l l3" x="40" y="184" width="176" height="16" rx="8"/></svg>';
+  const pn = document.createElement("div");
+  pn.id = "hpanel"; pn.setAttribute("role", "group"); pn.setAttribute("aria-label", "القائمة");
+  const mw = document.createElement("div"); mw.id = "mwrap";
+  mw.append(pn, mb);
+  const fabs = $("fabs"); (fabs || document.body).prepend(mw);
+  const ids = ["repBtn", "bellBtn", "themeBtn"];
+  const shut = () => { pn.classList.remove("on"); mb.setAttribute("aria-expanded", "false"); };
+  const place = () => {
+    const p = phone(), acts = bar && bar.querySelector(".acts");
+    ids.forEach(id => { const b = $(id); if (!b) return;
+      if (p) { if (b.parentNode !== pn) pn.appendChild(b); }
+      else if (acts && b.parentNode !== acts) acts.appendChild(b); });
+    if (!p) shut();
+  };
+  place();
+  addEventListener("resize", place);
+  mb.onclick = () => { const on = !pn.classList.contains("on"); pn.classList.toggle("on", on); mb.setAttribute("aria-expanded", on ? "true" : "false"); };
+  pn.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.id !== "themeBtn") shut(); });
+  document.addEventListener("pointerdown", e => { if (pn.classList.contains("on") && !pn.contains(e.target) && !mb.contains(e.target)) shut(); }, true);
+  addEventListener("scroll", () => { if (fabs && fabs.classList.contains("hide")) shut(); }, {passive: true});
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && pn.classList.contains("on")) { shut(); mb.focus(); } });
+}
+</script>
+
 </body>
 </html>
