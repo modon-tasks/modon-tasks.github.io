@@ -1303,18 +1303,14 @@ html.railed body:not(.side) .flt{margin:0 0 8px!important}
 html.railed body:not(.side) .board{gap:8px!important}
 /* phone: top app bar and a standard modal navigation drawer */
 .drw .dscrim{background:rgba(0,0,0,.32)!important;-webkit-backdrop-filter:none!important}
-.drw .dpanel{background:var(--md-sl)!important;border:0!important;box-shadow:none!important;border-radius:0 16px 16px 0!important;padding:12px!important;width:min(360px,86vw)!important}
+.drw .dpanel{background:var(--md-sl)!important;border:0!important;box-shadow:none!important;border-radius:0 16px 16px 0!important;padding:12px 0 20px!important;width:96px!important}
 [dir=rtl] .drw .dpanel,html[dir=rtl] .drw .dpanel{border-radius:16px 0 0 16px!important}
 .drw .dttl b{color:var(--md-on)}.drw .dttl small,.drw .dsec{color:var(--md-onv)!important}
 .drw .dx{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--md-onv)!important}
 .drw .dnew{background:var(--md-pc)!important;color:var(--md-opc)!important;border:0!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;border-radius:16px!important;min-height:56px}
 .drw .dnew svg{fill:currentColor!important}
 .drw hr{background:var(--md-olv)!important;border:0!important;height:1px}
-.drw .dlane,.drw .ddest .rf,.drw .dbot .rf{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:28px!important;min-height:56px;color:var(--md-onv)!important}
-.drw .dlane[aria-current=true]{background:var(--md-sc)!important;color:var(--md-osc)!important}
 .drw .dlane .ic svg{fill:var(--k)!important}
-.drw .dlane .n{background:transparent!important;color:var(--md-onv)!important;box-shadow:none!important;border:0!important;font-weight:600}
-.drw .dlane .rl{color:inherit}
 html.drawered .bar .rf,#menuBtn{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--md-onv)!important}
 html.drawered .bar .rf svg{fill:currentColor}
 @media(max-width:899px){html.drawered body:not(.side) .flt{margin:0 8px 8px!important}}
@@ -1352,6 +1348,29 @@ html.railed body:not(.side) .bar{padding:22px 16px!important;min-height:0!import
 .fabs{background:transparent!important;border:0!important;box-shadow:none!important}
 .fabs .fab,.fab{background:var(--md-pc)!important;color:var(--md-opc)!important;border:0!important;border-radius:16px!important;min-height:56px;padding-inline:16px 20px!important;box-shadow:0 1px 3px rgba(0,0,0,.25),0 4px 8px 3px rgba(0,0,0,.12)!important;font-weight:600}
 .fab svg{fill:currentColor!important;color:var(--md-opc)!important}
+/* phone drawer: the same rail as the desktop, icon over its label */
+.drw .dpanel{align-items:center;gap:12px!important}
+.drw .dlanes{display:flex!important;flex-direction:column;align-items:center;gap:12px!important}
+.drw .dnew{width:56px!important;height:56px!important;padding:0!important;display:grid!important;place-items:center}
+.drw .dlane,.drw .ddest .rf{all:unset;box-sizing:border-box;position:relative;display:flex!important;flex-direction:column;align-items:center;gap:4px;width:80px!important;min-height:56px;height:auto!important;cursor:pointer;color:var(--md-onv);-webkit-tap-highlight-color:transparent}
+.drw .dlane .ic,.drw .ddest .rf .pill{display:grid!important;place-items:center;width:56px;height:32px;border-radius:16px;transition:background .2s}
+.drw .dlane .ic svg,.drw .ddest .rf svg{width:24px!important;height:24px!important;opacity:1!important}
+.drw .dlane .ic svg{fill:var(--k)!important}
+.drw .dlane .rl,.drw .ddest .rf .rl{display:block!important;flex:none!important;font-size:11.5px;line-height:15px;font-weight:500;text-align:center;max-width:80px;color:var(--md-onv)}
+.drw .ddest .rf .rs{display:none!important}
+.drw .dlane[aria-current=true] .ic{background:var(--md-sc)!important}
+.drw .dlane[aria-current=true] .rl{color:var(--md-on);font-weight:700}
+.drw .dlane:hover .ic,.drw .ddest .rf:hover .pill{background:color-mix(in srgb,var(--md-on) 8%,transparent)}
+.drw .dlane .n{position:absolute!important;top:-2px;inset-inline-end:20px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:11px!important;line-height:16px;font-weight:600;background:var(--k)!important;color:#fff!important;text-align:center}
+html.m-dark .drw .dlane .n{color:#0f1417!important}
+.drw .dlane .n:empty{display:none!important}
+.drw .dbot{display:flex!important;flex-direction:column;align-items:center;gap:10px!important}
+.drw .dbot::before{display:none!important}
+.drw .dbot .rf{all:unset;box-sizing:border-box;display:grid!important;place-items:center;width:40px!important;height:40px!important;border-radius:50%!important;border:1px solid var(--md-olv)!important;color:var(--md-onv)!important;cursor:pointer}
+.drw .dbot .rf .pill{display:contents!important}
+.drw .dbot .rf svg{width:22px!important;height:22px!important}
+.drw .dbot .rf .rl,.drw .dbot .rf .rs{display:none!important}
+.drw .dpanel hr{width:32px!important;margin:2px auto!important}
 </style>
 </head>
 <body>
