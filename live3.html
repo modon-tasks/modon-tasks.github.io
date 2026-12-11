@@ -1023,8 +1023,8 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  /* the line that joins one stage to the next, in the two stages' colours */
  body:not(.side) .nav button[data-st=start]{--b:#3B8FE8}body:not(.side) .nav button[data-st=prog]{--b:#F0A830}body:not(.side) .nav button[data-st=review]{--b:#2FB574}
  body:not(.side) .nav button[data-st=start]::after,body:not(.side) .nav button[data-st=prog]::after,body:not(.side) .nav button[data-st=review]::after{
-  content:"";position:absolute;z-index:-1;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;inset-inline-end:calc(-50% + 23px);width:calc(100% - 46px);
-  background:linear-gradient(to left,var(--b),var(--k));opacity:.7;pointer-events:none}
+  content:"";position:absolute;z-index:-1;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;left:calc(-50% + 23px);right:calc(50% + 23px);
+  background:linear-gradient(to left,var(--k),var(--b));opacity:.7;pointer-events:none}
  body:not(.side) .nav.mini button[data-st]::after{top:calc(50% + 9px)}
  /* Stopped sits apart from the path */
  body:not(.side) .nav button[data-st=stop]::before{content:"";position:absolute;inset-inline-start:0;top:50%;height:28px;margin-top:-14px;width:1px;background:var(--line,rgba(148,163,184,.35));pointer-events:none}
