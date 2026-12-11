@@ -984,7 +984,8 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
  .dlane,.dpanel .rf{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border-radius:28px;
   color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background-color .25s}
  .dpanel .rf::before,.dpanel .rf::after{content:none!important}
- .dlane .ic,.dlane .ic svg{width:24px;height:24px;display:grid;place-items:center}
+ .dlane .ic{width:24px;height:24px;display:grid;place-items:center;flex:none}
+ .dlane .ic svg.f{display:none!important}.dlane[aria-current=true] .ic svg.o{display:none!important}.dlane[aria-current=true] .ic svg.f{display:block!important}
  .dlane .ic svg,.dpanel .rf svg{width:24px!important;height:24px!important;flex:none;opacity:.85}
  .dpanel .pill{display:contents}
  .dpanel .rl{display:block;flex:1}
