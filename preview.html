@@ -945,22 +945,66 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
 .pill{display:contents}
 .rl{display:none}
 .rail{display:none}
-/* phone: bottom bar, icon in a pill with its name under it */
+/* phone: the same menu as on a computer, kept in a drawer that opens from the menu button */
+.mnu,.drw{display:none}
+.rail .rbot .rl,.rs{display:none}
 @media(max-width:899px){
- :root{--nav:72px}
- body:not(.side) .nav .ind{display:none}
- body:not(.side) .nav button{font-size:12px!important;gap:4px;padding:10px 0 10px;align-content:center;font-weight:500;letter-spacing:0}
- body:not(.side) .nav button[aria-pressed=true]{font-weight:700}
- body:not(.side) .nav button .ic{width:56px;height:32px;display:grid;place-items:center;border-radius:16px;opacity:1;transform:none!important;
-  background:linear-gradient(rgba(150,217,232,.24),rgba(150,217,232,.24)) center/0% 100% no-repeat;transition:background-size .45s var(--iosb,cubic-bezier(.2,.9,.25,1)),translate .5s var(--iosb,ease)}
- body:not(.side) .nav button .ic svg{width:24px;height:24px;opacity:.72;transition:opacity .2s}
- body:not(.side) .nav button[aria-pressed=true] .ic{background-size:100% 100%}
- body:not(.side) .nav button[aria-pressed=true] .ic svg{opacity:1}
- body:not(.side) .nav button:active .ic{transform:scale(.9)!important}
- body:not(.side) .nav .bd{top:6px;inset-inline-start:calc(50% + 10px);font-size:11px;min-width:18px;line-height:18px}
- body:not(.side) .nav.mini button .ic{translate:0 9px}
- .m-light body:not(.side) .nav button .ic{background-image:linear-gradient(rgba(21,90,125,.14),rgba(21,90,125,.14))}
- html.app body:not(.side) .nav button{padding-bottom:8px}
+ :root{--nav:0px}
+ html.drawered body:not(.side) .nav{display:none!important}
+ html.drawered body:not(.side) .bar{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"acts lg"}
+ html.drawered body:not(.side) .bar .acts{justify-self:start}
+ html.drawered .mnu{display:grid;place-items:center}
+ html.drawered .mnu svg{width:24px;height:24px}
+ .drw{position:fixed;inset:0;z-index:12}
+ html.drawered .drw:not([hidden]){display:block}
+ .dscrim{position:absolute;inset:0;background:rgba(2,8,18,.42);opacity:0;transition:opacity .35s}
+ .m-light .dscrim{background:rgba(11,35,64,.22)}
+ .drw.open .dscrim{opacity:1}
+ .dpanel{position:absolute;top:calc(8px + env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));inset-inline-start:calc(8px + env(safe-area-inset-right));
+  width:min(320px,calc(100vw - 56px));display:flex;flex-direction:column;gap:2px;padding:12px;overflow-y:auto;overscroll-behavior:contain;border-radius:28px;
+  background:rgba(8,22,42,.62);border:1px solid var(--line2,rgba(255,255,255,.16));backdrop-filter:blur(28px) saturate(1.7);-webkit-backdrop-filter:blur(28px) saturate(1.7);
+  box-shadow:var(--rim,inset 0 1px 0 rgba(255,255,255,.2)),0 24px 60px rgba(0,0,0,.4);
+  transform:translateX(calc(100% + 24px));transition:transform .5s var(--iosb,cubic-bezier(.2,.9,.25,1))}
+ .m-light .dpanel{background:rgba(255,255,255,.68);border-color:rgba(255,255,255,.9);box-shadow:var(--rim,inset 0 1px 0 #fff),0 24px 60px rgba(11,35,64,.18)}
+ .drw.open .dpanel{transform:none}
+ .dhead{display:flex;align-items:center;gap:8px;padding:4px 8px 10px 4px}
+ .dttl{flex:1;display:grid;line-height:1.3}
+ .dttl b{font-size:18px;font-weight:800;color:var(--ink)}
+ .dttl small{font-size:13px;color:var(--sky)}
+ .dx{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+ .dx svg{width:24px;height:24px}
+ .dx:hover,.dx:focus-visible{background:rgba(255,255,255,.1)}
+ .dnew{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;height:56px;margin:0 0 10px;padding:0 20px;border-radius:18px;cursor:pointer;
+  background:linear-gradient(180deg,#2a7ea6,#155a7d);color:#fff;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(21,90,125,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+ .dnew svg{width:24px;height:24px}
+ .dnew:active{transform:scale(.97)}
+ .dsec{padding:12px 16px 6px;font-size:13px;font-weight:700;color:var(--soft)}
+ .dpanel hr{border:0;height:1px;margin:8px 16px;background:var(--line,rgba(255,255,255,.12))}
+ /* every row: icon, name, and a count or a state at the end, in a full pill like the Material drawer */
+ .dlane,.dpanel .rf{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 16px;border-radius:28px;
+  color:var(--ink);font-size:16px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background-color .25s}
+ .dpanel .rf::before,.dpanel .rf::after{content:none!important}
+ .dlane .ic,.dlane .ic svg{width:24px;height:24px;display:grid;place-items:center}
+ .dlane .ic svg,.dpanel .rf svg{width:24px!important;height:24px!important;flex:none;opacity:.85}
+ .dpanel .pill{display:contents}
+ .dpanel .rl{display:block;flex:1}
+ .dlane .rl{flex:1}
+ .dlane .n,.dpanel .rs{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+ .dlane:hover,.dpanel .rf:hover{background:rgba(255,255,255,.07)}
+ .m-light .dlane:hover,.m-light .dpanel .rf:hover{background:rgba(11,35,64,.05)}
+ .dlane[aria-current=true]{background:rgba(150,217,232,.22);font-weight:700}
+ .m-light .dlane[aria-current=true]{background:rgba(21,90,125,.13)}
+ .dlane[aria-current=true] .ic svg{opacity:1}
+ .dlane:focus-visible,.dpanel .rf:focus-visible,.dnew:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
+ .dlane:active,.dpanel .rf:active{background:rgba(150,217,232,.3)}
+ .dpanel #bellBtn .rs::after{content:"متوقفة"}
+ .dpanel #bellBtn[aria-pressed=true] .rs::after{content:"مفعّلة"}
+ .dpanel #bellBtn[aria-pressed=true] .rs{color:var(--sky)}
+ .dpanel #bellBtn[aria-pressed=true]{background:none!important;border:0!important}
+ .dpanel #themeBtn .rs::after{content:"تلقائي"}
+ html[data-tp=light] .dpanel #themeBtn .rs::after{content:"فاتح"}
+ html[data-tp=dark] .dpanel #themeBtn .rs::after{content:"داكن"}
+ .dpanel #refresh.spin svg{animation:spin .9s linear infinite}
 }
 /* big screens: a glass navigation rail on the start side, with the add button on top,
    destinations in the middle and refresh and theme at the bottom */
@@ -1006,7 +1050,28 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
  html.railed body:not(.side) .bar .acts:empty{display:none}
  html.railed body:not(.side) .bar{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"lg ttl"}
 }
-@media(prefers-reduced-motion:reduce){body:not(.side) .nav button .ic,.rail .pill{transition:none}}
+/* iPhone status bar (clock and battery): no coloured band, the page shows through and fades softly under it */
+.topsafe{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.topsafe::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 22px);pointer-events:none;
+ background:linear-gradient(to bottom,rgba(3,10,22,.72),rgba(3,10,22,0));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ -webkit-mask:linear-gradient(to bottom,#000 35%,transparent);mask:linear-gradient(to bottom,#000 35%,transparent)}
+.m-light .topsafe::before{background:linear-gradient(to bottom,rgba(238,244,248,.8),rgba(238,244,248,0))}
+/* pull down to refresh: a Material style progress ring in a glass bubble */
+.ptr{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 6px);left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+ background:rgba(8,22,42,.62);border:1px solid var(--line2,rgba(255,255,255,.18));backdrop-filter:blur(18px) saturate(1.7);-webkit-backdrop-filter:blur(18px) saturate(1.7);
+ box-shadow:var(--rim,inset 0 1px 0 rgba(255,255,255,.2)),0 10px 26px rgba(0,0,0,.3);
+ transform:translateY(var(--py,-64px)) scale(var(--ps,.7));opacity:var(--po,0)}
+.m-light .ptr{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.95);box-shadow:var(--rim,inset 0 1px 0 #fff),0 10px 26px rgba(11,35,64,.16)}
+.ptr svg{width:26px;height:26px;rotate:var(--pr,0deg)}
+.ptr circle{fill:none;stroke:var(--sky);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:var(--pa,0) 100;transform-origin:50% 50%;transform:rotate(-90deg)}
+.m-light .ptr circle{stroke:#155a7d}
+.ptr.back{transition:transform .5s var(--iosb,cubic-bezier(.2,.9,.25,1)),opacity .3s}
+.ptr.ready{--ps:1}
+.ptr.go svg{animation:ptrSpin 1.1s linear infinite}
+.ptr.go circle{animation:ptrArc 1.4s ease-in-out infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+@keyframes ptrArc{0%{stroke-dasharray:8 100;stroke-dashoffset:0}50%{stroke-dasharray:62 100;stroke-dashoffset:-14}100%{stroke-dasharray:8 100;stroke-dashoffset:-92}}
+@media(prefers-reduced-motion:reduce){.rail .pill,.dpanel,.dscrim{transition:none}}
 </style>
 </head>
 <body>
@@ -1672,6 +1737,7 @@ function demoCall(fn, arg) {
   const li = (ic, html) => `<li><span>${html}</span>${ICN[ic]}</li>`;
   const view = k => {
     if (k === "ok") return {ic: "check", t: "التنبيهات مفعّلة", p: "سيصلك تنبيه عند إضافة مهمة جديدة أو تغيّر حالة مهمة.", b: [["done", "تم", 1]]};
+    if (k === "on") return {ic: "check", t: "التنبيهات مفعّلة على هذا الجهاز", p: "يصلك تنبيه عند إضافة مهمة جديدة أو تغيّر حالة مهمة، حتى والموقع مغلق.", b: [["done", "تم", 1], ["off", "إيقاف التنبيهات"]]};
     if (k === "ask") return {ic: "bell", t: "فعّل التنبيهات", p: "ليصلك تنبيه على جهازك عند إضافة مهمة جديدة أو تغيّر حالة مهمة.",
       s: [li("bellO", "اضغط <b>فعّل التنبيهات</b> بالأسفل"), li("check", "اختر <b>السماح</b> في الرسالة التي تظهر")],
       b: [["on", "فعّل التنبيهات", 1], ["later", "لاحقًا"]]};
@@ -1690,15 +1756,15 @@ function demoCall(fn, arg) {
   const shut = () => { if (!pg) return; const p = pg; pg = null; p.classList.add("out"); setTimeout(() => p.remove(), 300); };
   const draw = k => {
     const v = view(k);
-    pg.querySelector(".npbox").className = "npbox" + (k === "ok" ? " ok" : "");
+    pg.querySelector(".npbox").className = "npbox" + (k === "ok" || k === "on" ? " ok" : "");
     pg.querySelector(".npbox").innerHTML = `<div class="nic">${ICN[v.ic]}</div><h3 id="npT">${v.t}</h3><p>${v.p}</p>` +
       (v.s ? `<ol class="nsteps">${v.s.join("")}</ol>` : "") +
       `<div class="ab">${v.b.map(([a, t, main]) => `<button type="button" class="${main ? "save" : "ghost"}" data-a="${a}">${t}</button>`).join("")}</div>`;
     const f = pg.querySelector(".save"); if (f) f.focus({preventScroll: true});
   };
-  window.mtNotifyPage = () => {
+  window.mtNotifyPage = all => {
     if (pg || document.body.classList.contains("side")) return;
-    const k = kind(); if (k === "on") return;
+    const k = kind(); if (k === "on" && !all) return;
     pg = document.createElement("div"); pg.className = "npage"; pg.id = "ntfPage";
     pg.setAttribute("role", "dialog"); pg.setAttribute("aria-modal", "true"); pg.setAttribute("aria-labelledby", "npT");
     pg.innerHTML = '<div class="npbox"></div>';
@@ -1710,15 +1776,19 @@ function demoCall(fn, arg) {
         if (a === "on") { b.disabled = true; await turnOn(); b.disabled = false; }
         else if (Notification.permission === "granted") { localStorage.setItem(ON, "1"); regSW(); paint(); }
         const k2 = sysOn() ? "ok" : kind(); if (pg) draw(k2);
+      } else if (a === "off") {
+        localStorage.setItem(ON, "0"); paint(); draw(kind());
       } else { if (a === "later") try { sessionStorage.setItem(LATER, "1"); } catch (e) {} shut(); }
     });
     pg.addEventListener("keydown", e => { if (e.key === "Escape") { try { sessionStorage.setItem(LATER, "1"); } catch (x) {} shut(); } });
   };
-  /* bell button: off turns them off here; on opens the page with the steps */
-  if (btn) btn.onclick = () => {
-    if (sysOn()) { localStorage.setItem(ON, "0"); paint(); q.push({t: "أُوقفت تنبيهات الجهاز", b: "ستظهر التحديثات داخل الموقع فقط"}); next(); return; }
-    window.mtNotifyPage();
-  };
+  /* the bell, and a tap on an in-site notice, open the notifications page:
+     the steps to turn them on, or, when they are on, a way to stop them */
+  if (btn) btn.onclick = () => window.mtNotifyPage(true);
+  el.addEventListener("pointerdown", e => { el._y = e.clientY; el._sw = false; });
+  el.addEventListener("pointerup", e => { el._sw = el._y != null && e.clientY - el._y < -20; });
+  el.onclick = () => { hide(); if (!el._sw) window.mtNotifyPage(true); el._sw = false; };
+  el.style.cursor = "pointer";
   /* after sign-in, a device without notifications goes to the page (once per visit if they pick Later) */
   {
     const auto = () => {
@@ -1951,44 +2021,176 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 }
 </script>
 <script>
-/* Material 3 navigation rail on big screens. It moves the existing buttons, so every button keeps its own action. */
+/* Material 3 navigation: a rail on big screens and a drawer on phones.
+   It moves the existing buttons, so every button keeps its own action. */
 {
   const $ = id => document.getElementById(id), root = document.documentElement;
   const side = () => document.body.classList.contains("side");
   const big = matchMedia("(min-width:900px)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const rail = document.createElement("nav");
   rail.className = "rail"; rail.setAttribute("aria-label", "التنقل");
   rail.innerHTML = `<div class="rtop"></div><div class="rdest"><button type="button" class="rd on" id="railBoard" aria-current="page"><span class="pill"><svg class="sf o" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Zm107.5 105.62Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg><svg class="sf f" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm107.5-554.38Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg></span><span class="rl">المهام</span></button></div><div class="rbot"></div>`;
   document.body.appendChild(rail);
-  /* names under the icons in the rail, and a pill around each icon */
-  [["repBtn", "التقارير"], ["bellBtn", "التنبيهات"]].forEach(([id, t]) => {
+  /* names next to the icons, a pill around each icon, and a state shown in the drawer */
+  [["repBtn", "التقارير"], ["bellBtn", "التنبيهات", 1], ["refresh", "تحديث"], ["themeBtn", "المظهر", 1]].forEach(([id, t, st]) => {
     const b = $(id); if (!b || b.querySelector(".rl")) return;
     const p = document.createElement("span"); p.className = "pill";
     [...b.querySelectorAll(":scope > svg")].forEach(s => p.appendChild(s));
     const l = document.createElement("span"); l.className = "rl"; l.textContent = t;
     b.prepend(p); b.appendChild(l);
+    if (st) { const r = document.createElement("span"); r.className = "rs"; r.setAttribute("aria-hidden", "true"); b.appendChild(r); }
   });
   const fab = $("fab"); if (fab && !fab.getAttribute("aria-label")) fab.setAttribute("aria-label", "مهمة جديدة");
-  $("railBoard").onclick = () => scrollTo({top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  $("railBoard").onclick = () => scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"});
+
+  /* phone drawer: the menu button opens it, a tap outside, Esc or a choice closes it */
+  const mnu = document.createElement("button");
+  mnu.type = "button"; mnu.className = "rf pl mnu"; mnu.id = "menuBtn";
+  mnu.setAttribute("aria-label", "القائمة"); mnu.setAttribute("aria-haspopup", "dialog"); mnu.setAttribute("aria-expanded", "false"); mnu.setAttribute("aria-controls", "drw");
+  mnu.innerHTML = `<svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M150-240q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Zm0-210q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h660q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H150Z"/></svg>`;
+  const drw = document.createElement("div");
+  drw.className = "drw"; drw.id = "drw"; drw.hidden = true;
+  drw.innerHTML = `<div class="dscrim"></div><aside class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dT">
+<div class="dhead"><div class="dttl"><b id="dT">متابعة المهام</b><small>قسم الهوية والمحتوى</small></div><button type="button" class="dx" aria-label="إغلاق القائمة"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></svg></button></div>
+<button type="button" class="dnew"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"/></svg><span>مهمة جديدة</span></button>
+<div class="dsec" id="dS">حالة العمل</div><div class="dlanes" role="group" aria-labelledby="dS"></div>
+<hr><div class="ddest"></div><hr><div class="dbot"></div></aside>`;
+  document.body.appendChild(drw);
+  const panel = drw.querySelector(".dpanel"), lanes = drw.querySelector(".dlanes");
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[m]));
+  /* the status list copies the hidden status tabs, so counts and the chosen status stay the same */
+  const fill = () => {
+    lanes.innerHTML = [...document.querySelectorAll("#nav button[data-s]")].map(b => {
+      const ic = b.querySelector(".ic"), n = b.querySelector(".bd");
+      return `<button type="button" class="dlane" data-s="${esc(b.dataset.s)}" aria-current="${b.getAttribute("aria-pressed") === "true"}">` +
+        `<span class="ic">${ic ? ic.innerHTML : ""}</span><span class="rl">${esc(b.dataset.s)}</span><span class="n">${n ? esc(n.textContent) : ""}</span></button>`;
+    }).join("");
+  };
+  new MutationObserver(() => { if (!drw.hidden) fill(); }).observe($("nav"), {childList: true, subtree: true, attributes: true});
+  let shutT = 0;
+  const openD = () => {
+    if (!drw.hidden && drw.classList.contains("open")) return;
+    clearTimeout(shutT); fill(); drw.hidden = false; root.style.overflow = "hidden";
+    mnu.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => requestAnimationFrame(() => drw.classList.add("open")));
+    const f = drw.querySelector('.dlane[aria-current="true"]') || drw.querySelector(".dnew");
+    setTimeout(() => f && f.focus({preventScroll: true}), 60);
+  };
+  const closeD = (now, back) => {
+    if (drw.hidden) return;
+    drw.classList.remove("open"); mnu.setAttribute("aria-expanded", "false"); root.style.overflow = "";
+    const end = () => { drw.hidden = true; };
+    if (now || calm.matches) end(); else shutT = setTimeout(end, 420);
+    if (back) mnu.focus({preventScroll: true});
+  };
+  mnu.onclick = () => drw.hidden ? openD() : closeD(false, true);
+  drw.querySelector(".dscrim").onclick = () => closeD(false, true);
+  drw.querySelector(".dx").onclick = () => closeD(false, true);
+  drw.querySelector(".dnew").onclick = () => { closeD(true); const f = $("fab"); if (f) f.click(); };
+  lanes.onclick = e => {
+    const b = e.target.closest(".dlane"); if (!b) return;
+    const t = document.querySelector(`#nav button[data-s="${CSS.escape(b.dataset.s)}"]`);
+    closeD(false, true); if (t) t.click();
+  };
+  /* report, notifications and refresh close the drawer; the theme menu opens on top of it */
+  panel.addEventListener("click", e => {
+    const b = e.target.closest("#repBtn,#bellBtn,#refresh"); if (b) setTimeout(() => closeD(true), 0);
+  });
+  document.addEventListener("keydown", e => {
+    if (drw.hidden || document.querySelector(".tmenu")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeD(false, true); }
+    else if (e.key === "Tab") {
+      const els = [...panel.querySelectorAll("button")].filter(x => x.offsetParent);
+      if (!els.length) return;
+      const i = els.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); els[els.length - 1].focus(); }
+      else if (!e.shiftKey && i === els.length - 1) { e.preventDefault(); els[0].focus(); }
+    }
+  });
+
   let was = null;
   const place = () => {
-    const on = big.matches && !side();
-    if (on === was) return; was = on;
-    root.classList.toggle("railed", on);
+    const mode = side() ? "side" : big.matches ? "rail" : "drawer";
+    if (mode === was) return; was = mode;
+    root.classList.toggle("railed", mode === "rail");
+    root.classList.toggle("drawered", mode === "drawer");
+    if (mode !== "drawer") closeD(true);
     const acts = document.querySelector(".bar .acts"), fabs = $("fabs");
-    const ids = ["refresh", "repBtn", "bellBtn", "themeBtn"].map($);
-    if (on) {
+    const [ref, rep, bell, theme] = ["refresh", "repBtn", "bellBtn", "themeBtn"].map($);
+    const put = (box, ...bs) => bs.forEach(b => b && box && box.appendChild(b));
+    if (fabs && fab && mode !== "rail") fabs.prepend(fab);
+    if (mode === "rail") {
       if (fab) rail.querySelector(".rtop").appendChild(fab);
-      ids.slice(1, 3).forEach(b => b && rail.querySelector(".rdest").appendChild(b));
-      [ids[0], ids[3]].forEach(b => b && rail.querySelector(".rbot").appendChild(b));
+      put(rail.querySelector(".rdest"), rep, bell);
+      put(rail.querySelector(".rbot"), ref, theme);
+      put(acts, mnu);
+    } else if (mode === "drawer") {
+      put(drw.querySelector(".ddest"), rep, bell);
+      put(drw.querySelector(".dbot"), ref, theme);
+      if (acts) acts.prepend(mnu);
     } else {
-      if (acts) ids.forEach(b => b && acts.appendChild(b));
-      if (fabs && fab) fabs.prepend(fab);
+      put(acts, ref, rep, bell, theme, mnu);
     }
   };
   place();
   big.addEventListener ? big.addEventListener("change", place) : big.addListener(place);
   new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+
+  /* pull down at the top of the page to refresh the tasks */
+  if (matchMedia("(pointer:coarse)").matches) {
+    root.style.overscrollBehaviorY = "contain";
+    const ptr = document.createElement("div");
+    ptr.className = "ptr"; ptr.setAttribute("aria-hidden", "true");
+    ptr.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="100"/></svg>';
+    document.body.appendChild(ptr);
+    const GO = 72, MAX = 120;
+    let y0 = null, x0 = 0, d = 0, on = false, run = false;
+    const open = () => {
+      const dim = $("dim"), pw = $("pwdlg"), ad = $("adlg"), g = $("gate");
+      return side() || !drw.hidden || root.classList.contains("sheeted") || (dim && dim.classList.contains("on")) ||
+        (pw && !pw.hidden) || (ad && !ad.hidden) || (g && g.classList.contains("on")) ||
+        !!document.querySelector(".npage,.tmenu,#newsDlg");
+    };
+    const paint = () => {
+      const k = Math.min(1, d / GO);
+      ptr.style.setProperty("--py", (Math.min(d, MAX) * .8 - 52).toFixed(1) + "px");
+      ptr.style.setProperty("--po", Math.min(1, d / 36).toFixed(2));
+      ptr.style.setProperty("--ps", (.7 + .3 * k).toFixed(3));
+      ptr.style.setProperty("--pa", (k * 78).toFixed(1));
+      ptr.style.setProperty("--pr", (d * 2.4).toFixed(0) + "deg");
+      ptr.classList.toggle("ready", d >= GO);
+    };
+    const reset = () => { ptr.classList.add("back"); ptr.classList.remove("go", "ready"); d = 0; paint(); };
+    const go = () => {
+      run = true; ptr.classList.add("back", "go");
+      ptr.style.setProperty("--py", "14px"); ptr.style.setProperty("--po", "1"); ptr.style.setProperty("--ps", "1");
+      const t0 = Date.now(), r = $("refresh");
+      if (r) r.click();
+      const iv = setInterval(() => {
+        if ((r && r.classList.contains("spin") && Date.now() - t0 < 15000) || Date.now() - t0 < 700) return;
+        clearInterval(iv); run = false; reset();
+      }, 120);
+    };
+    addEventListener("touchstart", e => {
+      y0 = null; on = false;
+      if (run || e.touches.length !== 1 || scrollY > 0 || open()) return;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
+    }, {passive: true});
+    addEventListener("touchmove", e => {
+      if (y0 == null) return;
+      const t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+      if (!on) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { y0 = null; return; }
+        if (dy < -6) { y0 = null; return; }
+        if (dy > 10 && scrollY <= 0) { on = true; ptr.classList.remove("back"); } else return;
+      }
+      d = Math.max(0, (dy - 10) * .55); paint();
+    }, {passive: true});
+    const end = () => { if (on) { if (d >= GO) go(); else reset(); } y0 = null; on = false; };
+    addEventListener("touchend", end, {passive: true});
+    addEventListener("touchcancel", end, {passive: true});
+  }
 }
 </script>
 </body>
