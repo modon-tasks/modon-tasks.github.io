@@ -1044,6 +1044,56 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
 @keyframes ptrArc{0%{stroke-dasharray:8 100;stroke-dashoffset:0}50%{stroke-dasharray:62 100;stroke-dashoffset:-14}100%{stroke-dasharray:8 100;stroke-dashoffset:-92}}
 @media(prefers-reduced-motion:reduce){.rail .pill,.dpanel,.dscrim{transition:none}}
 </style>
+<style>
+/* stage colours: one colour and one icon per stage, used on the menu, the lanes, the cards and the move buttons */
+[data-st=start]{--k:#94A3B8}[data-st=prog]{--k:#3B8FE8}[data-st=review]{--k:#F0A830}[data-st=done]{--k:#2FB574}[data-st=stop]{--k:#E5534B}
+.tk[data-st],.lane[data-st],.nav button[data-st],.act.mv[data-st]{--c:var(--k)!important}
+.lane[data-st] h2 .ic svg{fill:var(--k)!important}
+.stg{display:flex;flex-wrap:wrap-reverse;align-items:center;gap:8px 12px;padding:2px 2px 10px}
+.trk{flex:1 1 150px;display:flex;align-items:center;margin:0;padding:0;list-style:none;min-width:150px}
+.trk li{flex:1;display:flex;align-items:center;min-width:0}
+.trk li:first-child{flex:none}
+.trk li::before{content:"";flex:1;height:3px;margin:0 4px;border-radius:2px;background:rgba(148,163,184,.28)}
+.trk li:first-child::before{display:none}
+.trk li.pd::before,.trk li.pc::before{background:var(--k)}
+.trk .dot{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(148,163,184,.45);color:rgba(148,163,184,.8);box-sizing:border-box;transition:transform .4s var(--iosb,ease)}
+.trk .dot .ic{width:16px;height:16px}
+.trk .dot svg{width:16px!important;height:16px!important;fill:currentColor!important}
+.trk .dot svg.f{display:none}
+.trk li.pd .dot,.trk li.pc .dot{background:var(--k);border-color:var(--k);color:#fff}
+.trk li.pd .dot svg.o,.trk li.pc .dot svg.o{display:none}.trk li.pd .dot svg.f,.trk li.pc .dot svg.f{display:block;fill:#fff!important}
+.trk li.pc .dot{width:30px;height:30px;box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 26%,transparent),0 4px 12px color-mix(in srgb,var(--k) 40%,transparent)}
+.trk li.pc .dot .ic,.trk li.pc .dot svg{width:20px!important;height:20px!important}
+.trk.held li::before{background:rgba(148,163,184,.28)!important}
+.trk.held .dot{background:none!important;border-color:rgba(148,163,184,.45)!important;color:rgba(148,163,184,.7)!important;box-shadow:none!important;width:24px!important;height:24px!important}
+.trk.held .dot svg.f{display:none!important}.trk.held .dot svg.o{display:block!important;fill:currentColor!important}
+.sch{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 12px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.2;
+ color:color-mix(in srgb,var(--k) 72%,#fff);background:color-mix(in srgb,var(--k) 18%,transparent);border:1px solid color-mix(in srgb,var(--k) 40%,transparent)}
+.m-light .sch{color:color-mix(in srgb,var(--k) 62%,#0B2340);background:color-mix(in srgb,var(--k) 14%,rgba(255,255,255,.6))}
+.sch .ic{width:16px;height:16px}.sch svg{width:16px!important;height:16px!important;fill:currentColor!important}.sch svg.o{display:none}.sch svg.f{display:block}
+.dlane[data-st] .ic svg{fill:var(--k)!important;opacity:1!important}
+@media(prefers-reduced-motion:reduce){.trk .dot{transition:none}}
+
+/* icons only in the side menu and on the rail: names stay as tooltips and spoken labels */
+.rail .rl{display:none!important}
+.rail .rd,.rail .rdest .rf{gap:0}
+@media(max-width:899px){
+ .dpanel{width:88px;padding:12px 0;align-items:center;gap:6px}
+ .dhead{padding:0 0 8px;justify-content:center}
+ .dttl,.dsec,.dpanel .rl,.dpanel .rs,.dnew span{display:none!important}
+ .dnew{width:56px;height:56px;padding:0;justify-content:center;margin:0 0 8px;border-radius:18px}
+ .dlanes{display:grid;gap:6px;justify-items:center}
+ .dlane,.dpanel .rf{width:56px;min-height:56px;height:56px;padding:0;justify-content:center;border-radius:18px;gap:0}
+ .dlane .n{position:absolute;top:4px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;
+  font-size:11px;font-weight:800;line-height:1;color:#fff;background:var(--k,#3B8FE8);box-shadow:0 0 0 2px rgba(8,22,42,.7)}
+ .m-light .dlane .n{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+ .dlane .n:empty{display:none}
+ .dlane[aria-current=true]{background:color-mix(in srgb,var(--k,#96D9E8) 24%,transparent)}
+ .dpanel hr{width:40px;margin:6px auto}
+ .ddest,.dbot{display:grid;gap:6px;justify-items:center}
+ .dpanel{transform:translateX(calc(100% + 24px))}
+}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
@@ -1211,7 +1261,7 @@ function countUp() {
   document.querySelectorAll("#sum b").forEach(b => {
     const to = +b.textContent, from = +(b.dataset.from || 0); b.dataset.from = to;
     if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / 500); b.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    const t0 = performance.now(), step = t => { const k = Math.max(0, Math.min(1, (t - t0) / 500)); b.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
@@ -1229,7 +1279,7 @@ function _render() {
   $("sum").innerHTML = `<span>المعروض <b>${L.length}</b> من ${all.length}</span>` + (lt ? `<span class="late">متأخرة <b>${lt}</b></span>` : "");
   $("nav").innerHTML = D.statuses.map(s => {
     const n = L.filter(x => x.status === s.k).length;
-    return `<button class="pl" data-s="${esc(s.k)}" aria-pressed="${lane === s.k}">${ic(ICK[s.k])}${esc(SHORT[s.k] || s.k)}${n ? `<span class="bd">${n}</span>` : ""}</button>`;
+    return `<button class="pl" data-s="${esc(s.k)}" data-st="${ICK[s.k] || "start"}" aria-pressed="${lane === s.k}">${ic(ICK[s.k])}${esc(SHORT[s.k] || s.k)}${n ? `<span class="bd">${n}</span>` : ""}</button>`;
   }).join("") + `<span class="ind" id="ind"></span>`;
   $("board").innerHTML = D.statuses.map(s => {
     let a = L.filter(x => x.status === s.k);
@@ -1239,8 +1289,16 @@ function _render() {
     if (hidden) a = a.slice(0, s.cap);
     const mb = s.cap && tot > s.cap ? `<button class="more" id="moreBtn">${more ? "إخفاء الأقدم" : "عرض المزيد (" + hidden + ")"}</button>` : "";
     card.i = 0; const body = tot ? a.map(card).join("") + mb : `<div class="empty">${ic(ICK[s.k])}لا توجد مهام هنا</div>`;
-    return `<section class="lane dots${lane === s.k ? " on" : ""}" style="--c:${s.bg}"><h2>${ic(ICK[s.k])}${esc(s.title)}<span class="n">${tot}</span></h2><div class="cards">${body}</div></section>`;
+    return `<section class="lane dots${lane === s.k ? " on" : ""}" data-st="${ICK[s.k] || "start"}" style="--c:${s.bg}"><h2>${ic(ICK[s.k])}${esc(s.title)}<span class="n">${tot}</span></h2><div class="cards">${body}</div></section>`;
   }).join("");
+}
+const STG = ["لم يبدأ", "قيد التنفيذ", "بانتظار المراجعة", "تم التسليم"];
+function stg(k) {
+  const i = STG.indexOf(k), stop = k === "متوقف";
+  const say = stop ? "المرحلة: متوقف" : `المرحلة ${i + 1} من 4: ${k}`;
+  return `<div class="stg" role="img" aria-label="${esc(say)}" title="${esc(say)}"><ol class="trk${stop ? " held" : ""}">` +
+    STG.map((z, j) => `<li class="${j < i ? "pd" : j === i ? "pc" : ""}" data-st="${ICK[z]}"><span class="dot">${ic(ICK[z])}</span></li>`).join("") +
+    `</ol><span class="sch" data-st="${ICK[k] || "start"}">${ic(ICK[k] || "start")}${esc(SHORT[k] || k)}</span></div>`;
 }
 function card(x) {
   const s = D.statuses.find(z => z.k === x.status) || D.statuses[0];
@@ -1249,13 +1307,13 @@ function card(x) {
   const ks = D.statuses.map(z => z.k), si = ks.indexOf(x.status);
   const nk = x.status === "متوقف" ? "قيد التنفيذ" : (si >= 0 && si < 3 ? ks[si + 1] : null);
   const nz = nk && D.statuses.find(z => z.k === nk);
-  const moves = nz ? `<button class="act mv nx" data-a="move" data-to="${esc(nz.k)}" title="نقل إلى: ${esc(nz.k)}" aria-label="نقل إلى: ${esc(nz.k)}" style="--c:${nz.bg}">${ic(ICK[nz.k])}<em aria-hidden="true"><svg class="sf ar" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></svg></em></button>` : "";
+  const moves = nz ? `<button class="act mv nx" data-st="${ICK[nz.k]}" data-a="move" data-to="${esc(nz.k)}" title="نقل إلى: ${esc(nz.k)}" aria-label="نقل إلى: ${esc(nz.k)}" style="--c:${nz.bg}">${ic(ICK[nz.k])}<em aria-hidden="true"><svg class="sf ar" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m274-450 227 227q9 9 9 21t-9 21q-9 9-21 9t-21-9L181-459q-5-5-7-10t-2-11q0-6 2-11t7-10l278-278q9-9 21-9t21 9q9 9 9 21t-9 21L274-510h496q13 0 21.5 8.5T800-480q0 13-8.5 21.5T770-450H274Z"/></svg></em></button>` : "";
   const pk = si >= 1 && si <= 3 ? ks[si - 1] : null, pz = pk && D.statuses.find(z => z.k === pk);
-  const back = pz ? `<button class="act mv nx pv" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" aria-label="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true"><svg class="sf ar" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M686-450H190q-13 0-21.5-8.5T160-480q0-13 8.5-21.5T190-510h496L459-737q-9-9-9-21t9-21q9-9 21-9t21 9l278 278q5 5 7 10t2 11q0 6-2 11t-7 10L501-181q-9 9-21 9t-21-9q-9-9-9-21t9-21l227-227Z"/></svg></em>${ic(ICK[pz.k])}</button>` : "";
-  return `<article class="tk${open ? " open" : ""}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
+  const back = pz ? `<button class="act mv nx pv" data-st="${ICK[pz.k]}" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" aria-label="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true"><svg class="sf ar" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M686-450H190q-13 0-21.5-8.5T160-480q0-13 8.5-21.5T190-510h496L459-737q-9-9-9-21t9-21q9-9 21-9t21 9l278 278q5 5 7 10t2 11q0 6-2 11t-7 10L501-181q-9 9-21 9t-21-9q-9-9-9-21t9-21l227-227Z"/></svg></em>${ic(ICK[pz.k])}</button>` : "";
+  return `<article class="tk${open ? " open" : ""}" data-st="${ICK[x.status] || "start"}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
   <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>
   <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div></div>
-  <div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
+  ${stg(x.status)}<div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
   ${back}${moves}<span class="tools2"><button type="button" class="cb" data-a="who" title="نقل المهمة لمصمم آخر" aria-label="نقل المهمة لمصمم آخر"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M623.5-514.38q34.5-34.38 34.5-83.5t-34.38-83.62q-34.38-34.5-83.5-34.5t-83.62 34.38q-34.5 34.38-34.5 83.5t34.38 83.62q34.38 34.5 83.5 34.5t83.62-34.38ZM260-259q51-65 124-103t156-38q83 0 156 38t124 103v-561H260v561Zm0 59q-24.75 0-42.37-17.63Q200-235.25 200-260v-560q0-24.75 17.63-42.38Q235.25-880 260-880h560q24.75 0 42.38 17.62Q880-844.75 880-820v560q0 24.75-17.62 42.37Q844.75-200 820-200H260ZM140-80q-24.75 0-42.37-17.63Q80-115.25 80-140v-540q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v540h540q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q692.75-80 680-80H140Zm359-477q-17-17-17-41t17-41q17-17 41-17t41 17q17 17 17 41t-17 41q-17 17-41 17t-41-17ZM353-260h374q-36-39-84.5-59.5T540-340q-54 0-102.5 20.5T353-260Zm187-280Z"/></svg></button><button type="button" class="cb del" data-a="delq" title="حذف المهمة" aria-label="حذف المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>تأكيد الحذف</span></button></span></div>
   <div class="wbox" hidden><span class="wl">نقل المهمة إلى</span><div class="mlist">${D.team.filter(n => n !== x.who).map(n => `<button type="button" data-a="setwho" data-to="${esc(n)}"><i>${esc(n.slice(0, 1))}</i><span>${esc(n)}</span><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="m406-481 177 177q9 9 8.5 21t-9.5 21q-9 9-21.5 9t-21.5-9L341-460q-5-5-7-10t-2-11q0-6 2-11t7-10l199-199q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L406-481Z"/></svg></button>`).join("")}</div></div>
   <div class="nbox"${open ? "" : " hidden"}>${lines.length ? `<ul>${lines.map(l => `<li style="--j:${lines.indexOf(l)}">${esc(l)}</li>`).join("")}</ul>` : `<p class="nn">لا توجد ملاحظات بعد</p>`}
@@ -2001,7 +2059,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const rail = document.createElement("nav");
   rail.className = "rail"; rail.setAttribute("aria-label", "التنقل");
-  rail.innerHTML = `<div class="rtop"></div><div class="rdest"><button type="button" class="rd on" id="railBoard" aria-current="page"><span class="pill"><svg class="sf o" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Zm107.5 105.62Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg><svg class="sf f" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm107.5-554.38Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg></span><span class="rl">المهام</span></button></div><div class="rbot"></div>`;
+  rail.innerHTML = `<div class="rtop"></div><div class="rdest"><button type="button" class="rd on" id="railBoard" aria-current="page" aria-label="المهام" title="المهام"><span class="pill"><svg class="sf o" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Zm107.5 105.62Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg><svg class="sf f" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm107.5-554.38Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg></span><span class="rl">المهام</span></button></div><div class="rbot"></div>`;
   document.body.appendChild(rail);
   /* names next to the icons, a pill around each icon, and a state shown in the drawer */
   [["repBtn", "التقارير"], ["bellBtn", "التنبيهات", 1], ["refresh", "تحديث"], ["themeBtn", "المظهر", 1]].forEach(([id, t, st]) => {
@@ -2024,7 +2082,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
   drw.className = "drw"; drw.id = "drw"; drw.hidden = true;
   drw.innerHTML = `<div class="dscrim"></div><aside class="dpanel" role="dialog" aria-modal="true" aria-labelledby="dT">
 <div class="dhead"><div class="dttl"><b id="dT">متابعة المهام</b><small>قسم الهوية والمحتوى</small></div><button type="button" class="dx" aria-label="إغلاق القائمة"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z"/></svg></button></div>
-<button type="button" class="dnew"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"/></svg><span>مهمة جديدة</span></button>
+<button type="button" class="dnew" aria-label="مهمة جديدة" title="مهمة جديدة"><svg class="sf" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M450-450H230q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h220v-220q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v220h220q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H510v220q0 12.75-8.68 21.37-8.67 8.63-21.5 8.63-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-220Z"/></svg><span>مهمة جديدة</span></button>
 <div class="dsec" id="dS">حالة العمل</div><div class="dlanes" role="group" aria-labelledby="dS"></div>
 <hr><div class="ddest"></div><hr><div class="dbot"></div></aside>`;
   document.body.appendChild(drw);
@@ -2034,7 +2092,8 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
   const fill = () => {
     lanes.innerHTML = [...document.querySelectorAll("#nav button[data-s]")].map(b => {
       const ic = b.querySelector(".ic"), n = b.querySelector(".bd");
-      return `<button type="button" class="dlane" data-s="${esc(b.dataset.s)}" aria-current="${b.getAttribute("aria-pressed") === "true"}">` +
+      const t = b.dataset.s + (n ? "، " + n.textContent : "");
+      return `<button type="button" class="dlane" data-s="${esc(b.dataset.s)}" data-st="${esc(b.dataset.st || "")}" aria-label="${esc(t)}" title="${esc(t)}" aria-current="${b.getAttribute("aria-pressed") === "true"}">` +
         `<span class="ic">${ic ? ic.innerHTML : ""}</span><span class="rl">${esc(b.dataset.s)}</span><span class="n">${n ? esc(n.textContent) : ""}</span></button>`;
     }).join("");
   };
