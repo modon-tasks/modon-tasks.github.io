@@ -999,15 +999,20 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  /* Stopped sits apart from the path */
  body:not(.side) .nav button[data-st=stop]::before{content:"";position:absolute;inset-inline-start:0;top:50%;height:28px;margin-top:-14px;width:1px;background:var(--line,rgba(148,163,184,.35));pointer-events:none}
 
+ @media(prefers-reduced-motion:reduce){body:not(.side) #hpanel .rf,body:not(.side) #menuBtn .l{transition:none}}
+}
+/* every size: the logo alone with no bar, no search, no refresh, and one menu button above the add-task button */
  /* the top: the logo alone, with no bar behind it */
  body:not(.side) .bar{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:center!important;position:relative!important}
  body:not(.side) .bar::before,body:not(.side) .bar::after{display:none!important}
- body:not(.side) .bar #refresh,body:not(.side) .bar .acts>.rf{display:none!important}
+ body:not(.side) #refresh,body:not(.side) .bar .acts>.rf{display:none!important}
 
  /* the logo gets its full height so nothing sits under it, and search is gone on the phone */
  body:not(.side) .bar .lg{height:46px!important}
  body:not(.side) .bar{padding-bottom:12px!important}
  body:not(.side) #q{display:none!important}
+ @media(min-width:900px){body:not(.side) .bar .lg{height:52px!important}}
+ body:not(.side) .row2{grid-template-columns:minmax(0,1fr)!important}
  /* one menu button with three lines, above the add-task button; the other buttons open above it */
  body:not(.side) .fabs{flex-direction:column;align-items:center;gap:12px}
  body:not(.side) #mwrap{display:grid;place-items:center;position:relative}
@@ -1026,8 +1031,7 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  body:not(.side) #hpanel:not(.on){transition:visibility 0s .3s}
  /* the look button: plain while it follows the device, lit once it is set by hand */
  html:not([data-tp=auto]) body:not(.side) #hpanel #themeBtn{background:var(--acc,#3B8FE8)!important;border-color:transparent!important;color:#fff}
- @media(prefers-reduced-motion:reduce){body:not(.side) #hpanel .rf,body:not(.side) #menuBtn .l{transition:none}}
-}
+@media(prefers-reduced-motion:reduce){body:not(.side) #hpanel .rf,body:not(.side) #menuBtn .l{transition:none}}
 </style>
 </head>
 <body>
@@ -1584,9 +1588,9 @@ function demoCall(fn, arg) {
     document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", keys, true);
     const sel = menu.querySelector('[aria-checked="true"]'); if (sel) sel.focus({preventScroll: true});
   };
-  /* phone: the look button follows the device until pressed, then each press switches between light and dark, and the third press goes back to the device */
+  /* the look button follows the device until pressed, then each press switches between light and dark, and the third press goes back to the device */
   if (btn) btn.onclick = () => {
-    if (innerWidth < 900 && !document.body.classList.contains("side")) {
+    if (!document.body.classList.contains("side")) {
       const dev = mq.matches ? "light" : "dark", t = tp();
       set(t === "auto" ? (dev === "light" ? "dark" : "light") : t !== dev ? dev : "auto", btn); return;
     }
@@ -2000,7 +2004,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 /* phone: one menu button gathers the reports, notifications and look buttons */
 {
   const $ = id => document.getElementById(id), R = document.documentElement;
-  const phone = () => innerWidth < 900 && !document.body.classList.contains("side");
+  const phone = () => !document.body.classList.contains("side");
   const bar = document.querySelector(".bar");
   const mb = document.createElement("button");
   mb.id = "menuBtn"; mb.type = "button"; mb.className = "rf pl";
