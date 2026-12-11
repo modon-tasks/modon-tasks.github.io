@@ -978,7 +978,8 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  .pst[aria-pressed=true] .pdot svg.o{display:none}.pst[aria-pressed=true] .pdot svg.f{display:block}
  .pst[aria-pressed=true] .pnm{display:block;color:color-mix(in srgb,var(--k) 55%,#fff)}
  .m-light .pst[aria-pressed=true] .pnm{color:color-mix(in srgb,var(--k) 60%,#0B2340)}
- .pst[aria-pressed=true] .pn{position:static;box-shadow:none;margin-inline-start:-2px}
+ .pst[aria-pressed=true] .pn{display:none}
+ .pst .pnm b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;margin-inline-start:8px;border-radius:999px;background:var(--k);color:#fff;font-size:12px;vertical-align:middle}
  .pln{flex:1 1 10px;min-width:10px;height:3px;border-radius:2px;margin:0 2px;background:linear-gradient(to left,var(--a),var(--b));opacity:.75}
  .psep{flex:none;width:1px;height:28px;margin:0 10px;background:var(--line,rgba(148,163,184,.35))}
  .pst[data-st=stop] .pdot{border-style:dashed}
@@ -1201,7 +1202,7 @@ function _render() {
   {
     const cnt = k => L.filter(x => x.status === k).length;
     const btn = s => { const n = cnt(s.k), st = ICK[s.k] || "start";
-      return `<button type="button" class="pst" data-s="${esc(s.k)}" data-st="${st}" aria-pressed="${lane === s.k}" aria-label="${esc(s.k)}: ${n}" title="${esc(s.k)}"><span class="pdot">${ic(st)}<span class="pn${lane === s.k || n ? "" : " z"}">${n}</span></span><span class="pnm">${esc(s.title)}</span></button>`; };
+      return `<button type="button" class="pst" data-s="${esc(s.k)}" data-st="${st}" aria-pressed="${lane === s.k}" aria-label="${esc(s.k)}: ${n}" title="${esc(s.k)}"><span class="pdot">${ic(st)}<span class="pn${lane === s.k || n ? "" : " z"}">${n}</span></span><span class="pnm">${esc(s.title)}<b>${n}</b></span></button>`; };
     const on = D.statuses.filter(s => PATH.includes(s.k)), off = D.statuses.filter(s => !PATH.includes(s.k));
     $("path").innerHTML = on.map((s, i) => (i ? `<i class="pln" aria-hidden="true" style="--a:${KC[ICK[on[i - 1].k]]};--b:${KC[ICK[s.k]]}"></i>` : "") + btn(s)).join("") +
       (off.length ? `<i class="psep" aria-hidden="true"></i>` + off.map(btn).join("") : "");
