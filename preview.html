@@ -1124,6 +1124,75 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
  .dpanel{transform:translateX(calc(100% + 24px))}
 }
 </style>
+<style>
+/* refresh happens by itself (every 45 seconds and on return to the page), and by pulling down on a phone */
+#refresh{display:none!important}
+
+/* header: only the MODON logo, in the middle */
+body:not(.side) .bar .ttl{display:none!important}
+html.railed body:not(.side) .bar{justify-content:center}
+@media(max-width:899px){
+ html.drawered body:not(.side) .bar{grid-template-columns:1fr auto 1fr!important;grid-template-areas:"acts lg ."!important}
+ html.drawered body:not(.side) .bar .lg{justify-self:center}
+ html.drawered body:not(.side) #cbar{display:flex!important}
+}
+/* the logo moves with the page: it shrinks as you scroll, stretches as you pull, breathes while it refreshes
+   and steps back when the menu opens */
+body:not(.side) .bar .lg{scale:none!important;opacity:1!important}
+body:not(.side) .bar .lg svg{transform-origin:50% 35%;
+ transform:translateY(calc(var(--pp,0)*12px - var(--t,0)*8px)) scale(calc(1 - var(--t,0)*.32 + var(--pp,0)*.16));
+ opacity:calc(1 - var(--t,0)*.85);
+ transition:transform .45s cubic-bezier(.34,1.4,.64,1),opacity .25s,filter .35s}
+body:not(.side) .bar .lg [fill]{transition:fill .4s}
+html.pulling body:not(.side) .bar .lg svg{transition:none}
+html.ptrgo body:not(.side) .bar .lg svg{animation:lgBreath 1.1s ease-in-out infinite}
+html.dopen body:not(.side) .bar .lg svg{transform:scale(.84);opacity:.5;filter:blur(1.5px);transition:transform .6s cubic-bezier(.34,1.56,.64,1),opacity .3s,filter .3s}
+.bar .lg.lgin{animation:lgIn .9s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes lgIn{from{opacity:0;transform:translateY(-10px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes lgBreath{0%,100%{transform:translateY(12px) scale(1.06)}50%{transform:translateY(12px) scale(.94)}}
+/* compact bar: a small logo drops in once the big one has scrolled away */
+#cbar{font-size:0}
+#cbar svg{height:26px;width:auto;scale:.55;opacity:0;transition:scale .55s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+html.compact #cbar svg{scale:1;opacity:1}
+.m-light #cbar [fill]:not([fill=none]){fill:#0B2340}
+@media(prefers-reduced-motion:reduce){
+ body:not(.side) .bar .lg svg,html.dopen body:not(.side) .bar .lg svg{transform:none!important;animation:none!important;filter:none!important;transition:opacity .2s}
+ .bar .lg.lgin{animation:none}
+ #cbar svg{scale:1;transition:opacity .2s}
+}
+
+/* computer: the rail has exactly what the phone menu has, in the same order and look */
+html.railed .rail{gap:6px;overflow-y:auto;scrollbar-width:none}
+html.railed .rail .rtop,html.railed .rail .rdest,html.railed .rail .rbot,html.railed .rail .rlanes,html.railed .rail .rbell{display:grid;gap:6px;justify-items:center}
+html.railed .rail hr{width:40px;height:1px;border:0;margin:4px auto;background:var(--line,rgba(255,255,255,.12))}
+html.railed .rail .rbot{margin-top:auto}
+html.railed .rail .rbot::before{content:"";display:block;width:40px;height:1px;margin:0 auto 4px;background:var(--line,rgba(255,255,255,.12))}
+html.railed .rail #fab{all:unset;box-sizing:border-box;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;cursor:pointer;margin-bottom:6px;
+ background:linear-gradient(180deg,#2a7ea6,#155a7d);color:#fff;font-size:0;box-shadow:0 6px 18px rgba(21,90,125,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .3s}
+html.railed .rail #fab::before,html.railed .rail #fab::after{content:none!important}
+html.railed .rail #fab svg{width:24px!important;height:24px!important;fill:#fff}
+html.railed .rail #fab:active{transform:scale(.94)}
+html.railed .rail .dlane,html.railed .rail .rf{all:unset;box-sizing:border-box;position:relative;width:56px;height:52px;border-radius:18px;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background-color .25s,transform .3s}
+html.railed .rail .rf::before,html.railed .rail .rf::after{content:none!important}
+html.railed .rail .rf .pill{display:contents}
+html.railed .rail .rf svg,html.railed .rail .dlane .ic svg{width:24px!important;height:24px!important}
+html.railed .rail .dlane .ic{width:24px;height:24px;display:grid;place-items:center}
+html.railed .rail .dlane .ic svg{fill:var(--k)!important}
+html.railed .rail .dlane .ic svg.f{display:none}
+html.railed .rail .dlane .rl,html.railed .rail .rs{display:none!important}
+html.railed .rail .dlane .n{position:absolute;top:3px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;
+ font-size:11px;font-weight:800;line-height:1;color:#fff;background:var(--k,#3B8FE8);box-shadow:0 0 0 2px rgba(8,22,42,.7)}
+.m-light html.railed .rail .dlane .n,.m-light.railed .rail .dlane .n{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+html.railed .rail .dlane .n:empty{display:none}
+html.railed .rail .dlane:hover,html.railed .rail .rf:hover{background:rgba(255,255,255,.08)}
+.m-light.railed .rail .dlane:hover,.m-light.railed .rail .rf:hover{background:rgba(11,35,64,.06)}
+html.railed .rail .dlane:active,html.railed .rail .rf:active{transform:scale(.92)}
+html.railed .rail .dlane:focus-visible,html.railed .rail .rf:focus-visible,html.railed .rail #fab:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+/* the column you picked lights up briefly */
+.board .lane.flash{animation:laneFlash 1.3s ease-out}
+@keyframes laneFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 0%,transparent)}25%{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 70%,transparent)}100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 0%,transparent)}}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
@@ -2089,7 +2158,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const rail = document.createElement("nav");
   rail.className = "rail"; rail.setAttribute("aria-label", "التنقل");
-  rail.innerHTML = `<div class="rtop"></div><div class="rdest"><button type="button" class="rd on" id="railBoard" aria-current="page" aria-label="المهام" title="المهام"><span class="pill"><svg class="sf o" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Zm107.5 105.62Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg><svg class="sf f" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm107.5-554.38Q279-665.75 279-653v346q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-346q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm342 0Q621-665.75 621-653v266q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-266q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Zm-171 0Q450-665.75 450-653v146q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63 8.5-8.62 8.5-21.37v-146q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62Z"/></svg></span><span class="rl">المهام</span></button></div><div class="rbot"></div>`;
+  rail.innerHTML = `<div class="rtop"></div><div class="rdest"><div class="dlanes rlanes" role="group" aria-label="حالة العمل"></div><hr><div class="rbell"></div></div><div class="rbot"></div>`;
   document.body.appendChild(rail);
   /* names next to the icons, a pill around each icon, and a state shown in the drawer */
   [["repBtn", "التقارير"], ["bellBtn", "التنبيهات", 1], ["refresh", "تحديث"], ["themeBtn", "المظهر", 1]].forEach(([id, t, st]) => {
@@ -2101,7 +2170,6 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
     if (st) { const r = document.createElement("span"); r.className = "rs"; r.setAttribute("aria-hidden", "true"); b.appendChild(r); }
   });
   const fab = $("fab"); if (fab && !fab.getAttribute("aria-label")) fab.setAttribute("aria-label", "مهمة جديدة");
-  $("railBoard").onclick = () => scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"});
 
   /* phone drawer: the menu button opens it, a tap outside, Esc or a choice closes it */
   const mnu = document.createElement("button");
@@ -2119,27 +2187,29 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
   const panel = drw.querySelector(".dpanel"), lanes = drw.querySelector(".dlanes");
   const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[m]));
   /* the status list copies the hidden status tabs, so counts and the chosen status stay the same */
+  const rlanes = rail.querySelector(".rlanes");
   const fill = () => {
-    lanes.innerHTML = [...document.querySelectorAll("#nav button[data-s]")].map(b => {
+    rlanes.innerHTML = lanes.innerHTML = [...document.querySelectorAll("#nav button[data-s]")].map(b => {
       const ic = b.querySelector(".ic"), n = b.querySelector(".bd");
       const t = b.dataset.s + (n ? "، " + n.textContent : "");
       return `<button type="button" class="dlane" data-s="${esc(b.dataset.s)}" data-st="${esc(b.dataset.st || "")}" aria-label="${esc(t)}" title="${esc(t)}" aria-current="${b.getAttribute("aria-pressed") === "true"}">` +
         `<span class="ic">${ic ? ic.innerHTML : ""}</span><span class="rl">${esc(b.dataset.s)}</span><span class="n">${n ? esc(n.textContent) : ""}</span></button>`;
     }).join("");
   };
-  new MutationObserver(() => { if (!drw.hidden) fill(); }).observe($("nav"), {childList: true, subtree: true, attributes: true});
+  fill();
+  new MutationObserver(fill).observe($("nav"), {childList: true, subtree: true, attributes: true});
   let shutT = 0;
   const openD = () => {
     if (!drw.hidden && drw.classList.contains("open")) return;
     clearTimeout(shutT); fill(); drw.hidden = false; root.style.overflow = "hidden";
-    mnu.setAttribute("aria-expanded", "true");
+    mnu.setAttribute("aria-expanded", "true"); root.classList.add("dopen");
     requestAnimationFrame(() => requestAnimationFrame(() => drw.classList.add("open")));
     const f = drw.querySelector('.dlane[aria-current="true"]') || drw.querySelector(".dnew");
     setTimeout(() => f && f.focus({preventScroll: true}), 60);
   };
   const closeD = (now, back) => {
     if (drw.hidden) return;
-    drw.classList.remove("open"); mnu.setAttribute("aria-expanded", "false"); root.style.overflow = "";
+    drw.classList.remove("open"); root.classList.remove("dopen"); mnu.setAttribute("aria-expanded", "false"); root.style.overflow = "";
     const end = () => { drw.hidden = true; };
     if (now || calm.matches) end(); else shutT = setTimeout(end, 420);
     if (back) mnu.focus({preventScroll: true});
@@ -2152,6 +2222,17 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
     const b = e.target.closest(".dlane"); if (!b) return;
     const t = document.querySelector(`#nav button[data-s="${CSS.escape(b.dataset.s)}"]`);
     closeD(false, true); if (t) t.click();
+  };
+  /* on a computer every status column is on screen: a status in the rail brings its column into view */
+  rlanes.onclick = e => {
+    const b = e.target.closest(".dlane"); if (!b) return;
+    const t = document.querySelector(`#nav button[data-s="${CSS.escape(b.dataset.s)}"]`); if (t) t.click();
+    requestAnimationFrame(() => {
+      const c = document.querySelector(`.board .lane[data-st="${CSS.escape(b.dataset.st)}"]`); if (!c) return;
+      c.scrollIntoView({behavior: calm.matches ? "auto" : "smooth", block: "nearest", inline: "center"});
+      c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash");
+      setTimeout(() => c.classList.remove("flash"), 1400);
+    });
   };
   /* report, notifications and refresh close the drawer; the theme menu opens on top of it */
   panel.addEventListener("click", e => {
@@ -2182,18 +2263,26 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
     if (fabs && fab && mode !== "rail") fabs.prepend(fab);
     if (mode === "rail") {
       if (fab) rail.querySelector(".rtop").appendChild(fab);
-      put(rail.querySelector(".rdest"), rep, bell);
-      put(rail.querySelector(".rbot"), ref, theme);
+      put(rail.querySelector(".rbell"), bell);
+      put(rail.querySelector(".rbot"), ref, rep, theme);
       put(acts, mnu);
     } else if (mode === "drawer") {
-      put(drw.querySelector(".ddest"), rep, bell);
-      put(drw.querySelector(".dbot"), ref, theme);
+      put(drw.querySelector(".ddest"), bell);
+      put(drw.querySelector(".dbot"), ref, rep, theme);
       if (acts) acts.prepend(mnu);
     } else {
       put(acts, ref, rep, bell, theme, mnu);
     }
   };
   place();
+  const lg = $("logo"), cb = $("cbar");
+  const mini = () => {
+    const sv = lg && lg.querySelector("svg"); if (!sv || !cb) return false;
+    cb.innerHTML = sv.outerHTML.replace(/lgclip_/g, "cbclip_").replace(/ role="img"| aria-label="[^"]*"/g, "");
+    return true;
+  };
+  if (!mini() && lg) { const mo = new MutationObserver(() => { if (mini()) mo.disconnect(); }); mo.observe(lg, {childList: true}); }
+  if (lg && !calm.matches) lg.classList.add("lgin");
   big.addEventListener ? big.addEventListener("change", place) : big.addListener(place);
   new MutationObserver(place).observe(document.body, {attributes: true, attributeFilter: ["class"]});
 
@@ -2220,10 +2309,11 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
       ptr.style.setProperty("--pa", (k * 78).toFixed(1));
       ptr.style.setProperty("--pr", (d * 2.4).toFixed(0) + "deg");
       ptr.classList.toggle("ready", d >= GO);
+      root.style.setProperty("--pp", k.toFixed(3));
     };
-    const reset = () => { ptr.classList.add("back"); ptr.classList.remove("go", "ready"); d = 0; paint(); };
+    const reset = () => { ptr.classList.add("back"); ptr.classList.remove("go", "ready"); root.classList.remove("ptrgo", "pulling"); d = 0; paint(); };
     const go = () => {
-      run = true; ptr.classList.add("back", "go");
+      run = true; ptr.classList.add("back", "go"); root.classList.remove("pulling"); root.classList.add("ptrgo");
       ptr.style.setProperty("--py", "14px"); ptr.style.setProperty("--po", "1"); ptr.style.setProperty("--ps", "1");
       const t0 = Date.now(), r = $("refresh");
       if (r) r.click();
@@ -2243,7 +2333,7 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
       if (!on) {
         if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { y0 = null; return; }
         if (dy < -6) { y0 = null; return; }
-        if (dy > 10 && scrollY <= 0) { on = true; ptr.classList.remove("back"); } else return;
+        if (dy > 10 && scrollY <= 0) { on = true; ptr.classList.remove("back"); root.classList.add("pulling"); } else return;
       }
       d = Math.max(0, (dy - 10) * .55); paint();
     }, {passive: true});
