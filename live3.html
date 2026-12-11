@@ -31,6 +31,7 @@
   };
 })();
 </script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040c18">
@@ -360,6 +361,10 @@ html.app .topsafe{display:block}
 .addp button{flex:none;border:1px solid var(--edge);background:var(--g2);color:#fff;padding:0 18px;min-height:46px;font-weight:700;border-radius:14px}
 .addp button:active{transform:scale(.95)}
 #printDoc{display:none}
+/* the PDF file is drawn from this copy of the report, off screen */
+.pdfsrc{width:210mm;background:#fff;color:#0B2340;font:400 11pt/1.5 TSA,"TheSans Arabic",sans-serif;direction:rtl}
+.rhint{margin:8px 2px 0;font-size:12px;color:var(--soft);text-align:center}
+#repPdf[disabled]{opacity:.7}
 @media print{
  @page{size:A4;margin:0}
  html,body{background:#fff!important}
@@ -1096,7 +1101,8 @@ body:not(.side) .bar .lg svg{height:56px;width:auto}
     <div class="rsec"><h4>التقرير عن</h4><div class="pick" id="rWho"></div>
       <div class="r2"><label style="display:grid;gap:4px;font-size:13px">من تاريخ<input type="date" id="rFrom"></label><label style="display:grid;gap:4px;font-size:13px">إلى تاريخ<input type="date" id="rTo"></label></div></div>
     <div id="repOut"></div>
-    <button class="save" id="repPdf">إصدار التقرير PDF</button>
+    <button class="save" id="repPdf">حفظ PDF</button>
+    <p class="rhint" id="repHint">في الجوال تفتح لك المشاركة، واختر منها حفظ في الملفات أو أرسله مباشرة</p>
   </div>
 </section>
 <div id="printDoc" aria-hidden="true"></div>
@@ -1380,9 +1386,10 @@ function openRep() {
 }
 function closePw() { $("pwdlg").hidden = true; $("repPw").value = ""; }
 function showRep() {
+  loadPdfLib().catch(() => {});
   $("rep").classList.add("on"); $("dim").classList.add("on"); $("fabs").classList.add("hide"); $("rep").setAttribute("aria-hidden", "false"); drawRep();
 }
-function closeRep() { repPw = ""; $("rep").classList.remove("on"); $("dim").classList.remove("on"); $("fabs").classList.remove("hide"); $("rep").setAttribute("aria-hidden", "true"); }
+function closeRep() { repPw = ""; pdfFile = null; repBtn("حفظ PDF"); $("rep").classList.remove("on"); $("dim").classList.remove("on"); $("fabs").classList.remove("hide"); $("rep").setAttribute("aria-hidden", "true"); }
 async function repUnlock(e) {
   e.preventDefault();
   const pw = $("repPw").value.trim(); if (!pw) return;
@@ -1417,7 +1424,7 @@ function drawRep() {
       `</tbody></table></div></div>`; });
   $("repOut").innerHTML = h;
 }
-function repPdf() {
+function repHtml() {
   const r = repData(), st = D.statuses;
   const scope = rSel.size ? [...rSel].join("، ") : "جميع المصممين";
   const period = r.from || r.to ? `${r.from || "البداية"} ← ${r.to || "اليوم"}` : "كل الفترات";
@@ -1432,9 +1439,45 @@ function repPdf() {
     h += `<div class="pd-h">${esc(n || "بدون مصمم")} <small>${a.length} مهمة</small></div><table class="pd-tb"><thead><tr><th style="width:46%">المهمة</th><th>الحالة</th><th class="n">التاريخ</th><th>طلب من</th></tr></thead><tbody>` +
       a.map(t => `<tr><td>${esc(t.title)}</td><td style="white-space:nowrap">${esc(t.status)}</td><td class="n" style="white-space:nowrap">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`).join("") + `</tbody></table>`; });
   h += `<div class="pd-foot">modon.gov.sa<i></i>8002499944</div></div>`;
-  $("printDoc").innerHTML = h;
-  const t = document.title; document.title = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date()));
-  setTimeout(() => { window.print(); setTimeout(() => { document.title = t; closeRep(); }, 800); }, 60);
+  return h;
+}
+/* the PDF library lives with the site and loads only when the report opens */
+let pdfLib = null;
+function loadPdfLib() {
+  if (window.html2pdf) return Promise.resolve();
+  if (!pdfLib) pdfLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/html2pdf.bundle.min.js"; s.onload = ok; s.onerror = () => { pdfLib = null; no(new Error("lib")); }; document.head.appendChild(s); });
+  return pdfLib;
+}
+let pdfFile = null;
+function repBtn(txt, busy) { const b = $("repPdf"); b.textContent = txt; b.disabled = !!busy; }
+async function sharePdf() {
+  try { await navigator.share({ files: [pdfFile], title: pdfFile.name.replace(/\.pdf$/, "") }); repBtn("حفظ PDF"); pdfFile = null; }
+  catch (err) { repBtn("مشاركة أو حفظ الملف"); if (err && err.name !== "AbortError") toast("اضغط الزر مرة ثانية لحفظ الملف"); }
+}
+function downloadPdf(f) {
+  const u = URL.createObjectURL(f), a = document.createElement("a");
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function repPdf() {
+  if (pdfFile) return sharePdf();
+  repBtn("جارٍ تجهيز الملف…", true);
+  const name = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date())) + ".pdf";
+  const src = document.createElement("div"); src.className = "pdfsrc"; src.innerHTML = repHtml();
+  try {
+    await loadPdfLib();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const blob = await html2pdf().set({
+      margin: [6, 0, 8, 0], image: { type: "jpeg", quality: 0.95 },
+      html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 794 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".pd-h", ".pd-meta"] }
+    }).from(src).outputPdf("blob");
+    const f = new File([blob], name, { type: "application/pdf" });
+    const phone = matchMedia("(pointer:coarse)").matches;
+    if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { pdfFile = f; return sharePdf(); }
+    downloadPdf(f); repBtn("حفظ PDF"); toast("تم حفظ التقرير");
+  } catch (err) { repBtn("حفظ PDF"); toast("تعذّر تجهيز الملف، جرّب مرة ثانية"); }
 }
 let aKind = "designer";
 function openAdd(kind) {
@@ -1464,6 +1507,7 @@ $("pwX").onclick = closePw; $("pwdlg").onclick = e => { if (e.target.id === "pwd
 $("rWho").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n;
   if (n === "الكل") rSel.clear(); else if (rSel.has(n)) rSel.delete(n); else rSel.add(n); drawRep(); };
 $("rFrom").onchange = drawRep; $("rTo").onchange = drawRep;
+["rWho", "rFrom", "rTo"].forEach(id => $(id).addEventListener(id === "rWho" ? "click" : "change", () => { if (pdfFile) { pdfFile = null; repBtn("حفظ PDF"); } }));
 $("repPdf").onclick = repPdf;
 $("addDesBtn").onclick = () => openAdd("designer"); $("addSupBtn").onclick = () => openAdd("supervisor");
 $("aForm").onsubmit = addPerson; $("aX").onclick = closeAdd; $("adlg").onclick = e => { if (e.target.id === "adlg") closeAdd(); };
