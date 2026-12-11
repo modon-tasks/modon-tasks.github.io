@@ -178,7 +178,7 @@ const dueInfo = (t) => {
   if (d < 0) return {c: "late", x: "متأخر"};
   if (d === 0) return {c: "soon", x: "اليوم"};
   if (d === 1) return {c: "soon", x: "بكرة"};
-  return {c: "", x: `باقي ${d} أيام`};
+  return {c: "", x: `باقي ${d} ${d <= 10 ? "أيام" : "يوم"}`};
 };
 let tt; function toast(s) { const e = $("#toast"); e.textContent = s; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2600); }
 const AR = (s) => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -224,7 +224,7 @@ function myTurn(t) {
   if (t.who === me && t.st === "start") return {k: "start", why: `وصلك من ${t.req}`};
   if (t.who === me && t.st === "prog") return {k: "deliver", why: `طلب ${t.req}`};
   if (t.req === me && t.st === "review") return {k: "review", why: `${t.who} سلّم وينتظر رأيك`};
-  if (isSup(me) && t.st === "stop") return {k: "resume", why: `متوقف عند ${t.who} من ${dmon(t.due)}`};
+  if (isSup(me) && t.st === "stop") return {k: "resume", why: `متوقف عند ${t.who}، وكان التسليم ${dmon(t.due)}`};
   if (isSup(me) && t.who !== me && t.st !== "review" && dnum(t.due) < dnum(TODAY)) return {k: "nudge", why: `تأخر عند ${t.who}`};
   return null;
 }

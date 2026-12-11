@@ -65,7 +65,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .grid{position:relative;min-width:max-content}
 .hdr{display:flex;position:sticky;top:0;z-index:3;background:var(--s1)}
 .corner{position:sticky;inset-inline-start:0;z-index:4;width:var(--nw);flex:none;background:var(--s1);padding:14px 14px 8px;font-size:12.5px;color:var(--mute);display:flex;align-items:flex-end}
-.dh{width:var(--cw);flex:none;text-align:center;padding:10px 0 8px;font-size:11.5px;color:var(--mute);border-inline-start:1px solid transparent}
+.dh{width:var(--cw);flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 8px;font-size:11.5px;color:var(--mute);border-inline-start:1px solid transparent}
+.dh span{font-size:10.5px;white-space:nowrap}
 .dh b{display:block;font-size:15px;color:var(--ink);font-weight:700;margin-top:2px}
 .dh.we{color:var(--mute);opacity:.7}
 .dh.now b{background:var(--p);color:var(--bg);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin:2px auto 0}
@@ -88,7 +89,9 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .tb small{font-weight:400;opacity:.85}
 .tb.done{opacity:.5}
 .tb.stop{background:repeating-linear-gradient(-45deg,var(--k),var(--k) 8px,#c9423b 8px,#c9423b 16px)}
-.tb.start{background:color-mix(in srgb,var(--k) 85%,#000)}
+.tb.start{background:var(--s2);color:var(--ink);box-shadow:inset 0 0 0 2px var(--k)}
+.tb.start svg{color:var(--k)}
+.tb.start .hd::after{background:var(--k)}
 .tb.late{box-shadow:0 0 0 2px #E5534B,0 1px 3px rgba(0,0,0,.2)}
 .tb.drag{cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.3);z-index:5;opacity:.95}
 .tb .hd{position:absolute;inset-block:0;inset-inline-end:0;width:12px;cursor:ew-resize}
@@ -173,7 +176,7 @@ const dueInfo = (t) => {
   if (d < 0) return {c: "late", x: "متأخر"};
   if (d === 0) return {c: "soon", x: "اليوم"};
   if (d === 1) return {c: "soon", x: "بكرة"};
-  return {c: "", x: `باقي ${d} أيام`};
+  return {c: "", x: `باقي ${d} ${d <= 10 ? "أيام" : "يوم"}`};
 };
 let tt; function toast(s) { const e = $("#toast"); e.textContent = s; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2600); }
 const AR = (s) => s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -214,7 +217,7 @@ let T = [
 const D0 = dnum("2026-12-06"), DAYS = 19;
 const narrow = () => innerWidth < 820;
 let CW = 58, NW = 150;
-const WD = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const WD = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
 const wd = (n) => new Date(new Date("2026-01-01T12:00:00Z").getTime() + n * 864e5).getUTCDay();
 const isWe = (n) => { const x = wd(n); return x === 5 || x === 6; };
 // كل مصمم صف، والأعمال المتداخلة تنزل تحت بعض
@@ -238,7 +241,7 @@ function render() {
   const now = dnum(TODAY);
   $("#ttl").textContent = isSup(me) ? "جدول الفريق" : TEAM.includes(me) ? "جدولك" : "طلباتك عند الفريق";
   $("#legend").innerHTML = ["start", "prog", "review", "done", "stop"].map(k => `<span style="--k:${ST[k].c}"><i></i>${ST[k].n}</span>`).join("");
-  let h = `<div class="hdr"><div class="corner">المصمم</div>` + Array.from({length: DAYS}, (_, i) => { const n = D0 + i; return `<div class="dh${isWe(n) ? " we" : ""}${n === now ? " now" : ""}">${WD[wd(n)].slice(0, narrow() ? 2 : 3)}<b>${isoOf(n).slice(8).replace(/^0/, "")}</b></div>`; }).join("") + `</div>`;
+  let h = `<div class="hdr"><div class="corner">المصمم</div>` + Array.from({length: DAYS}, (_, i) => { const n = D0 + i; return `<div class="dh${isWe(n) ? " we" : ""}${n === now ? " now" : ""}"><span>${WD[wd(n)]}</span><b>${isoOf(n).slice(8).replace(/^0/, "")}</b></div>`; }).join("") + `</div>`;
   for (const p of visibleRows()) {
     const list = T.filter(t => t.who === p && (isSup(me) || t.who === me || t.req === me));
     const nl = lanesFor(list), act = T.filter(t => t.who === p && t.st !== "done").length;
