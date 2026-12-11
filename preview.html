@@ -1194,6 +1194,11 @@ html.railed .rail .dlane:focus-visible,html.railed .rail .rf:focus-visible,html.
 .board .lane.flash{animation:laneFlash 1.3s ease-out}
 @keyframes laneFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 0%,transparent)}25%{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 70%,transparent)}100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 0%,transparent)}}
 </style>
+<style>
+/* phone menu: reports and theme sit at the bottom, like the computer rail */
+@media(max-width:899px){html.drawered .dpanel .dbot{margin-top:auto}
+ html.drawered body:not(.side) .bar .lg{height:40px}}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
