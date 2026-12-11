@@ -1168,6 +1168,7 @@ html.railed .rail .rtop,html.railed .rail .rdest,html.railed .rail .rbot,html.ra
 html.railed .rail hr{width:40px;height:1px;border:0;margin:4px auto;background:var(--line,rgba(255,255,255,.12))}
 html.railed .rail .rbot{margin-top:auto}
 html.railed .rail .rbot::before{content:"";display:block;width:40px;height:1px;margin:0 auto 4px;background:var(--line,rgba(255,255,255,.12))}
+.m-light.railed .rail .rbot::before,.m-light.railed .rail hr{background:rgba(11,35,64,.1)}
 html.railed .rail #fab{all:unset;box-sizing:border-box;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;cursor:pointer;margin-bottom:6px;
  background:linear-gradient(180deg,#2a7ea6,#155a7d);color:#fff;font-size:0;box-shadow:0 6px 18px rgba(21,90,125,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .3s}
 html.railed .rail #fab::before,html.railed .rail #fab::after{content:none!important}
@@ -1197,6 +1198,9 @@ html.railed .rail .dlane:focus-visible,html.railed .rail .rf:focus-visible,html.
 <style>
 /* phone menu: reports and theme sit at the bottom, like the computer rail */
 @media(max-width:899px){html.drawered .dpanel .dbot{margin-top:auto}
+ html.drawered .dpanel hr:has(+ .dbot){display:none}
+ html.drawered .dpanel .dbot::before{content:"";display:block;width:40px;height:1px;margin:0 auto 4px;background:var(--line,rgba(255,255,255,.12))}
+ .m-light.drawered .dpanel .dbot::before{background:rgba(11,35,64,.1)}
  html.drawered body:not(.side) .bar .lg{height:40px}}
 </style>
 </head>
