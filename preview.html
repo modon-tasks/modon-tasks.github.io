@@ -910,34 +910,34 @@ html[data-tp=auto] #themeBtn svg.sf.auto,html[data-tp=light] #themeBtn svg.sf.su
 .npage{position:fixed;inset:0;z-index:13;display:grid;place-items:center;padding:20px;background:rgba(2,8,18,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fade .3s ease}
 .npage.out{animation:npOut .3s ease forwards}
 @keyframes npOut{to{opacity:0}}
-.nbox{width:min(460px,100%);max-height:100%;overflow:auto;display:grid;gap:16px;padding:30px 24px 22px;border-radius:32px;background:linear-gradient(180deg,rgba(26,54,90,.92),rgba(8,22,42,.96));border:1px solid var(--line2,rgba(255,255,255,.18));box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center;animation:dlgIn .6s var(--iosb,cubic-bezier(.34,1.4,.6,1))}
-.nbox .nic{width:76px;height:76px;margin:0 auto;display:grid;place-items:center;border-radius:24px;background:linear-gradient(180deg,#6AABE4,#155A7D);box-shadow:0 10px 30px rgba(21,90,125,.45),inset 0 1px 0 rgba(255,255,255,.35)}
-.nbox .nic svg{width:42px;height:42px;color:#fff}
-.nbox.ok .nic{background:linear-gradient(180deg,#5fd08a,#1f8a55)}
-.nbox h3{margin:0;font-size:24px}
-.nbox p{margin:0;color:var(--soft);font-size:16px;line-height:1.6}
+.npbox{width:min(460px,100%);max-height:100%;overflow:auto;display:grid;gap:16px;padding:30px 24px 22px;border-radius:32px;background:linear-gradient(180deg,rgba(26,54,90,.92),rgba(8,22,42,.96));border:1px solid var(--line2,rgba(255,255,255,.18));box-shadow:0 30px 80px rgba(0,0,0,.45);text-align:center;animation:dlgIn .6s var(--iosb,cubic-bezier(.34,1.4,.6,1))}
+.npbox .nic{width:76px;height:76px;margin:0 auto;display:grid;place-items:center;border-radius:24px;background:linear-gradient(180deg,#6AABE4,#155A7D);box-shadow:0 10px 30px rgba(21,90,125,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.npbox .nic svg{width:42px;height:42px;color:#fff}
+.npbox.ok .nic{background:linear-gradient(180deg,#5fd08a,#1f8a55)}
+.npbox h3{margin:0;font-size:24px}
+.npbox p{margin:0;color:var(--soft);font-size:16px;line-height:1.6}
 .nsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:start;counter-reset:n}
 .nsteps li{counter-increment:n;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--g1,rgba(255,255,255,.07));border:1px solid var(--line,rgba(255,255,255,.1));font-size:15px;line-height:1.5}
 .nsteps li::before{content:counter(n);flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(150,217,232,.18);color:var(--sky);font-weight:700;font-size:14px}
 .nsteps li svg{width:24px;height:24px;flex:none;color:var(--sky);margin-inline-start:auto}
 .nsteps b{font-weight:700;color:var(--ink)}
-.nbox .ab{display:grid;gap:8px}
-.nbox .ab .save{width:100%;border-radius:999px}
-.nbox .ab .ghost{width:100%;min-height:46px;border-radius:999px;font-size:15px}
-.m-light .nbox{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,246,250,.97));box-shadow:0 30px 80px rgba(11,35,64,.2)}
+.npbox .ab{display:grid;gap:8px}
+.npbox .ab .save{width:100%;border-radius:999px}
+.npbox .ab .ghost{width:100%;min-height:46px;border-radius:999px;font-size:15px}
+.m-light .npbox{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,246,250,.97));box-shadow:0 30px 80px rgba(11,35,64,.2)}
 .m-light .npage{background:rgba(11,35,64,.25)}
 .m-light .nsteps li{background:rgba(11,35,64,.04);border-color:rgba(11,35,64,.08)}
 @media(max-width:600px){
  .npage{padding:0;place-items:stretch}
- .nbox{width:100%;height:100%;max-height:none;border-radius:0;border:0;align-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px)}
- .nbox .ab{margin-top:auto}
+ .npbox{width:100%;height:100%;max-height:none;border-radius:0;border:0;align-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+ .npbox .ab{margin-top:auto}
 }
 /* next and previous status buttons on a card: icons only */
 .acts .nx{gap:2px;padding:4px 8px!important;min-width:44px;justify-content:center}
 .acts .nx em{display:inline-flex;line-height:0}
 .acts .nx em svg.ar{width:15px;height:15px;opacity:.8}
 .acts .nx .ic{width:19px;height:19px}
-@media(prefers-reduced-motion:reduce){.tmenu,.nbox,.npage{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tmenu,.npbox,.npage{animation:none!important}}
 </style>
 <style id="m3">
 /* Material 3 layout with the liquid glass kept: navigation bar on phones, navigation rail on big screens.
@@ -1690,8 +1690,8 @@ function demoCall(fn, arg) {
   const shut = () => { if (!pg) return; const p = pg; pg = null; p.classList.add("out"); setTimeout(() => p.remove(), 300); };
   const draw = k => {
     const v = view(k);
-    pg.querySelector(".nbox").className = "nbox" + (k === "ok" ? " ok" : "");
-    pg.querySelector(".nbox").innerHTML = `<div class="nic">${ICN[v.ic]}</div><h3 id="npT">${v.t}</h3><p>${v.p}</p>` +
+    pg.querySelector(".npbox").className = "npbox" + (k === "ok" ? " ok" : "");
+    pg.querySelector(".npbox").innerHTML = `<div class="nic">${ICN[v.ic]}</div><h3 id="npT">${v.t}</h3><p>${v.p}</p>` +
       (v.s ? `<ol class="nsteps">${v.s.join("")}</ol>` : "") +
       `<div class="ab">${v.b.map(([a, t, main]) => `<button type="button" class="${main ? "save" : "ghost"}" data-a="${a}">${t}</button>`).join("")}</div>`;
     const f = pg.querySelector(".save"); if (f) f.focus({preventScroll: true});
@@ -1701,7 +1701,7 @@ function demoCall(fn, arg) {
     const k = kind(); if (k === "on") return;
     pg = document.createElement("div"); pg.className = "npage"; pg.id = "ntfPage";
     pg.setAttribute("role", "dialog"); pg.setAttribute("aria-modal", "true"); pg.setAttribute("aria-labelledby", "npT");
-    pg.innerHTML = '<div class="nbox"></div>';
+    pg.innerHTML = '<div class="npbox"></div>';
     document.body.appendChild(pg); draw(k);
     pg.addEventListener("click", async e => {
       const b = e.target.closest("[data-a]"); if (!b) return;
