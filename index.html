@@ -642,6 +642,31 @@ html.m-light{background:#eef4f8;
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bgfx{animation:none}}
 </style>
+<style id="ntf">
+/* ===== task notifications ===== */
+#bellBtn svg{width:23px;height:23px}
+#bellBtn .on{display:none}
+#bellBtn[aria-pressed=true] .on{display:block}#bellBtn[aria-pressed=true] .off{display:none}
+#bellBtn[aria-pressed=true]{background:linear-gradient(180deg,#6AABE4,#155A7D);border-color:rgba(255,255,255,.25)}
+.m-light #bellBtn[aria-pressed=true] svg{stroke:#fff}
+#bellBtn.ring svg{animation:ring .9s var(--iosb,ease)}
+@keyframes ring{0%,100%{transform:none}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.ntf{position:fixed;z-index:1001;top:calc(10px + env(safe-area-inset-top));left:50%;width:min(420px,calc(100% - 24px));display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:24px;
+ background:rgba(14,32,56,.72);color:#F1F2F2;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(26px) saturate(185%);-webkit-backdrop-filter:blur(26px) saturate(185%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(0,0,0,.4);transform:translate(-50%,calc(-100% - 30px));transition:transform .6s var(--ios,ease),opacity .3s;opacity:0;cursor:pointer;touch-action:pan-x}
+.ntf.on{transform:translate(-50%,0);opacity:1}
+.ntf .ni{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#6AABE4,#155A7D);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.ntf .ni svg{width:20px;height:20px}
+.ntf .nt{flex:1;min-width:0;display:grid;gap:2px}
+.ntf b{font-size:14.5px;font-weight:700;line-height:1.35}
+.ntf span{font-size:13.5px;line-height:1.45;color:rgba(241,242,242,.75);overflow-wrap:anywhere}
+.ntf small{flex:none;font-size:11.5px;color:rgba(241,242,242,.55);margin-top:2px}
+.m-light .ntf{background:rgba(255,255,255,.78);color:#0B2340;border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 18px 44px rgba(11,35,64,.16)}
+.m-light .ntf span{color:rgba(11,35,64,.68)}.m-light .ntf small{color:rgba(11,35,64,.5)}
+body.side .ntf,body.side #bellBtn{display:none}
+@media(max-width:420px){.fabs{gap:8px;inset-inline-end:12px}.fabs .rf{width:44px;height:44px}.fabs .rf svg{width:21px;height:21px}.fab{padding:0 16px;height:52px}}
+@media(prefers-reduced-motion:reduce){.ntf{transition:opacity .2s}}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
@@ -661,7 +686,7 @@ html.m-light{background:#eef4f8;
 <div class="sum" id="sum"></div>
 <main class="board" id="board"><div class="load">جارٍ تحميل المهام…</div></main>
 <nav class="nav" id="nav" aria-label="حالة العمل"></nav>
-<div class="fabs" id="fabs"><button class="fab pl" id="fab"><span>+</span>مهمة</button><button class="rf pl" id="refresh" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button><button class="rf rp pl" id="repBtn" aria-label="التقارير" title="التقارير"><svg viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg></button><button class="rf pl" id="themeBtn" aria-label="الوضع الفاتح أو الداكن" title="الوضع الفاتح أو الداكن"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button></div>
+<div class="fabs" id="fabs"><button class="fab pl" id="fab"><span>+</span>مهمة</button><button class="rf pl" id="refresh" aria-label="تحديث" title="تحديث"><svg viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button><button class="rf rp pl" id="repBtn" aria-label="التقارير" title="التقارير"><svg viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg></button><button class="rf pl" id="bellBtn" aria-pressed="false" aria-label="التنبيهات" title="التنبيهات"><svg class="off" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M3 3l18 18"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button><button class="rf pl" id="themeBtn" aria-label="الوضع الفاتح أو الداكن" title="الوضع الفاتح أو الداكن"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="#F1F2F2" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button></div>
 <div class="dim" id="dim"></div>
 <section class="sheet dots" id="rep" aria-hidden="true">
   <div class="sh"><h3>التقارير</h3><button class="x" id="repClose" aria-label="إغلاق">×</button></div>
@@ -740,11 +765,12 @@ function call(fn, arg, code) {
     if (d.error) throw new Error(d.error);
     if (d.token) { localStorage.setItem("mt-key", d.token); delete d.token; } // بعد أول دخول بالرمز، الجهاز يحفظ مفتاحه (صالح سنة) بدل الرمز
     if (d.statuses) try { localStorage.setItem("mt-cache", JSON.stringify(d)); } catch (e) {}
+    if (d.tasks && window.mtSeen) try { window.mtSeen(fn, d.tasks); } catch (e) {} // التنبيهات: مقارنة فقط، بدون أي كتابة
     return d;
   });
 }
 function lockOut() {
-  localStorage.removeItem("mt-key"); localStorage.removeItem("mt-cache");
+  localStorage.removeItem("mt-key"); localStorage.removeItem("mt-cache"); if (window.mtForget) window.mtForget();
   D.tasks = []; render(); gate("أدخل رمز الدخول الجديد");
 }
 function gate(msg) {
@@ -1107,7 +1133,7 @@ if (matchMedia("(hover:hover) and (pointer:fine)").matches && !matchMedia("(pref
   });
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
-setInterval(() => { if (!document.hidden && !$("sheet").classList.contains("on")) refresh(true); }, 45000);
+setInterval(() => { if ((!document.hidden || window.mtBg) && !$("sheet").classList.contains("on")) refresh(true); }, 45000);
 
 if (D.sidebar) { document.body.classList.add("side"); openF(D.editId ? D.tasks.find(t => t.id === D.editId) : null); }
 else { $("gLogo").innerHTML = IC.logo; $("gForm").onsubmit = unlock; render(); if (localStorage.getItem("mt-key")) refresh(true); else gate(); }
@@ -1168,6 +1194,89 @@ function demoCall(fn, arg) {
     };
     h.addEventListener("pointerup", end); h.addEventListener("pointercancel", end);
   });
+}
+</script>
+<script>
+/* notifications: tell the user when a task is added or its status changes.
+   It only compares what the site already loads; it never writes data. */
+{
+  const $ = id => document.getElementById(id);
+  const KEY = "mt-snap", ON = "mt-notify";
+  const canSys = "Notification" in window;
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  let snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", t.title || "", t.who || ""]; }); return o; };
+  const sysOn = () => canSys && Notification.permission === "granted" && localStorage.getItem(ON) === "1";
+  /* the background check keeps running in a hidden tab only when system notifications are on */
+  const setBg = () => { window.mtBg = sysOn(); };
+  setBg();
+  let sw = null;
+  const regSW = () => { if (!sw && "serviceWorker" in navigator && location.protocol === "https:") sw = navigator.serviceWorker.register("sw.js").catch(() => null); return sw; };
+  if (sysOn()) regSW();
+
+  /* in-app banner, iOS style */
+  const q = []; let showing = false;
+  const el = document.createElement("div"); el.className = "ntf"; el.setAttribute("role", "status");
+  document.body.appendChild(el);
+  const bell = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+  let hideT;
+  const next = () => {
+    if (showing || !q.length) return;
+    const n = q.shift(); showing = true;
+    el.innerHTML = `<span class="ni">${bell}</span><span class="nt"><b>${esc(n.t)}</b><span>${esc(n.b)}</span></span><small>الآن</small>`;
+    requestAnimationFrame(() => el.classList.add("on"));
+    clearTimeout(hideT); hideT = setTimeout(hide, 5200);
+  };
+  const hide = () => { el.classList.remove("on"); setTimeout(() => { showing = false; next(); }, 450); };
+  el.onclick = hide;
+  { let y0 = null; el.addEventListener("pointerdown", e => { y0 = e.clientY; }); el.addEventListener("pointerup", e => { if (y0 != null && e.clientY - y0 < -20) hide(); y0 = null; }); }
+
+  const sys = (t, b) => {
+    if (!sysOn() || !document.hidden) return false;
+    const opt = {body: b, icon: "icon-192.png", badge: "favicon-32.png", lang: "ar", dir: "rtl", tag: "mt-" + Date.now()};
+    const p = regSW();
+    if (p) p.then(r => r ? r.showNotification(t, opt) : new Notification(t, opt)).catch(() => { try { new Notification(t, opt); } catch (e) {} });
+    else try { new Notification(t, opt); } catch (e) {}
+    return true;
+  };
+  const notify = list => {
+    if (!list.length) return;
+    const items = list.length > 3 ? [{t: list.length + " تحديثات على المهام", b: list.slice(0, 3).map(n => n.b).join("، ") + "…"}] : list;
+    items.forEach(n => { if (!sys(n.t, n.b)) q.push(n); });
+    next();
+    const b = $("bellBtn"); if (b) { b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring"); }
+  };
+
+  /* called with every answer the site gets from the sheet */
+  window.mtSeen = (fn, tasks) => {
+    if (document.body.classList.contains("side")) return;
+    const cur = pack(tasks), old = snap;
+    snap = cur; try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {}
+    /* first load on this device, or this device made the change itself: nothing to tell */
+    if (!old || fn !== "apiGet") return;
+    const out = [];
+    for (const id in cur) {
+      const [st, title, who] = cur[id], o = old[id];
+      if (!o) out.push({t: "مهمة جديدة", b: title + (who ? " · " + who : "") + " · " + st});
+      else if (o[0] !== st) out.push({t: "تغيّرت حالة مهمة", b: title + ": " + o[0] + " ← " + st});
+    }
+    notify(out);
+  };
+  window.mtForget = () => { snap = null; try { localStorage.removeItem(KEY); } catch (e) {} };
+
+  /* bell button: turns phone or computer notifications on or off */
+  const btn = $("bellBtn");
+  const paint = () => { if (btn) btn.setAttribute("aria-pressed", String(sysOn())); setBg(); };
+  paint();
+  if (btn) btn.onclick = async () => {
+    if (sysOn()) { localStorage.setItem(ON, "0"); paint(); q.push({t: "أُوقفت تنبيهات الجهاز", b: "ستظهر التحديثات داخل الموقع فقط"}); next(); return; }
+    if (!canSys) { q.push({t: "التنبيهات غير متاحة هنا", b: "على آيفون: أضف الموقع إلى الشاشة الرئيسية ثم افتحه من هناك"}); next(); return; }
+    let p = Notification.permission;
+    if (p === "default") { try { p = await Notification.requestPermission(); } catch (e) {} }
+    if (p === "granted") { localStorage.setItem(ON, "1"); regSW(); paint(); q.push({t: "التنبيهات مفعّلة", b: "سيصلك تنبيه عند إضافة مهمة أو تغيّر حالتها"}); }
+    else q.push({t: "التنبيهات مرفوضة", b: "اسمح بالتنبيهات لهذا الموقع من إعدادات المتصفح"});
+    next();
+  };
 }
 </script>
 </body>
