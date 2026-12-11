@@ -1448,6 +1448,12 @@ function loadPdfLib() {
   if (!pdfLib) pdfLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/html2pdf.bundle.min.js"; s.onload = ok; s.onerror = () => { pdfLib = null; no(new Error("lib")); }; document.head.appendChild(s); });
   return pdfLib;
 }
+const PDF_OPT = {
+  margin: [6, 0, 8, 0], image: { type: "jpeg", quality: 0.95 },
+  html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 794 },
+  jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+  pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".pd-h", ".pd-meta"] }
+};
 let pdfFile = null;
 function repBtn(txt, busy) { const b = $("repPdf"); b.textContent = txt; b.disabled = !!busy; }
 async function sharePdf() {
@@ -1467,12 +1473,7 @@ async function repPdf() {
   try {
     await loadPdfLib();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const blob = await html2pdf().set({
-      margin: [6, 0, 8, 0], image: { type: "jpeg", quality: 0.95 },
-      html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 794 },
-      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-      pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".pd-h", ".pd-meta"] }
-    }).from(src).outputPdf("blob");
+    const blob = await html2pdf().set(PDF_OPT).from(src).outputPdf("blob");
     const f = new File([blob], name, { type: "application/pdf" });
     const phone = matchMedia("(pointer:coarse)").matches;
     if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { pdfFile = f; return sharePdf(); }
