@@ -1034,6 +1034,10 @@ body:not(.side) .bar .lg svg{height:46px;width:auto}
  body:not(.side) .bar::before,body:not(.side) .bar::after{display:none!important}
  body:not(.side) .bar #refresh,body:not(.side) .bar .acts>.rf{display:none!important}
 
+ /* the logo gets its full height so nothing sits under it, and search is gone on the phone */
+ body:not(.side) .bar .lg{height:46px!important}
+ body:not(.side) .bar{padding-bottom:12px!important}
+ body:not(.side) #q{display:none!important}
  /* one menu button with three lines, above the add-task button; the other buttons open above it */
  body:not(.side) .fabs{flex-direction:column;align-items:center;gap:12px}
  body:not(.side) #mwrap{display:grid;place-items:center;position:relative}
