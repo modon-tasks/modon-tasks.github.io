@@ -818,6 +818,11 @@ body:not(.side) #q{padding-inline-start:40px;background-image:url("data:image/sv
  body:not(.side) .sum{padding-top:8px;gap:8px 16px}
  body:not(.side) .bar .acts .rf{width:44px;height:44px}
 }
+@media(max-width:899px){
+ /* phone: no title text, the logo and buttons are enough */
+ body:not(.side) .bar .ttl,body:not(.side) #cbar{display:none}
+ body:not(.side) .bar{grid-template-areas:"lg acts";padding-bottom:0}
+}
 @media(max-width:899px) and (display-mode:standalone){body:not(.side) .bar{padding-top:8px}}
 html.app body:not(.side) .bar{padding-top:8px}
 @media(max-width:359px){body:not(.side) .bar .acts{gap:4px}body:not(.side) .bar .acts .rf{width:40px;height:40px}body:not(.side) .bar h1{font-size:26px}}
