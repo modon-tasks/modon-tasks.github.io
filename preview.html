@@ -1291,7 +1291,7 @@ function countUp() {
   document.querySelectorAll("#sum b").forEach(b => {
     const to = +b.textContent, from = +(b.dataset.from || 0); b.dataset.from = to;
     if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / 500); b.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    const t0 = performance.now(), step = t => { const k = Math.max(0, Math.min(1, (t - t0) / 500)); b.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
