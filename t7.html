@@ -361,8 +361,6 @@ html.app .topsafe{display:block}
 .addp button{flex:none;border:1px solid var(--edge);background:var(--g2);color:#fff;padding:0 18px;min-height:46px;font-weight:700;border-radius:14px}
 .addp button:active{transform:scale(.95)}
 #printDoc{display:none}
-/* the PDF file is drawn from this copy of the report, off screen */
-.pdfsrc{width:210mm;background:#fff;color:#0B2340;font:400 11pt/1.5 TSA,"TheSans Arabic",sans-serif;direction:rtl}
 .rhint{margin:8px 2px 0;font-size:12px;color:var(--soft);text-align:center}
 #repPdf[disabled]{opacity:.7}
 @media print{
@@ -1424,36 +1422,117 @@ function drawRep() {
       `</tbody></table></div></div>`; });
   $("repOut").innerHTML = h;
 }
-function repHtml() {
-  const r = repData(), st = D.statuses;
-  const scope = rSel.size ? [...rSel].join("، ") : "جميع المصممين";
-  const period = r.from || r.to ? `${r.from || "البداية"} ← ${r.to || "اليوم"}` : "كل الفترات";
-  let h = `<div class="pd-band"><span class="pd-logo">${IC.logo}</span><div class="pd-t"><h1>تقرير المهام</h1><p>قسم الهوية والمحتوى</p></div></div><div class="pd-strip"></div><div class="pd-body">` +
-    `<div class="pd-meta"><div><b>التقرير عن</b><span>${esc(scope)}</span></div><div><b>الفترة</b><span>${esc(period)}</span></div><div><b>تاريخ الإصدار</b><span>${esc(D.today || ymd(new Date()))}</span></div></div>` +
-    `<div class="pd-h">إجمالي الأعمال <small>${r.list.length} مهمة</small></div><table class="pd-tb"><thead><tr><th>المصمم</th><th class="n">الإجمالي</th>${st.map(s => `<th class="n">${esc(s.k)}</th>`).join("")}</tr></thead><tbody>`;
-  r.names.forEach(n => { const a = r.by[n]; if (!a.length && !D.team.includes(n)) return;
-    h += `<tr><td>${esc(n || "بدون مصمم")}</td><td class="n"><b>${a.length}</b></td>${st.map(s => `<td class="n">${a.filter(t => t.status === s.k).length || "–"}</td>`).join("")}</tr>`; });
-  if (r.names.length > 1) h += `<tr class="tot"><td>المجموع</td><td class="n">${r.list.length}</td>${st.map(s => `<td class="n">${r.list.filter(t => t.status === s.k).length || "–"}</td>`).join("")}</tr>`;
-  h += `</tbody></table>`;
-  r.names.forEach(n => { const a = r.by[n]; if (!a.length) return;
-    h += `<div class="pd-h">${esc(n || "بدون مصمم")} <small>${a.length} مهمة</small></div><table class="pd-tb"><thead><tr><th style="width:46%">المهمة</th><th>الحالة</th><th class="n">التاريخ</th><th>طلب من</th></tr></thead><tbody>` +
-      a.map(t => `<tr><td>${esc(t.title)}</td><td style="white-space:nowrap">${esc(t.status)}</td><td class="n" style="white-space:nowrap">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`).join("") + `</tbody></table>`; });
-  h += `<div class="pd-foot">modon.gov.sa<i></i>8002499944</div></div>`;
-  return h;
-}
-/* the PDF library lives with the site and loads only when the report opens */
+/* the report is drawn page by page on canvas, so Arabic letters join exactly as on screen, then packed into a PDF file */
 let pdfLib = null;
 function loadPdfLib() {
-  if (window.html2pdf) return Promise.resolve();
-  if (!pdfLib) pdfLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/html2pdf.bundle.min.js"; s.onload = ok; s.onerror = () => { pdfLib = null; no(new Error("lib")); }; document.head.appendChild(s); });
+  if (window.jspdf) return Promise.resolve();
+  if (!pdfLib) pdfLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/jspdf.umd.min.js"; s.onload = ok; s.onerror = () => { pdfLib = null; no(new Error("lib")); }; document.head.appendChild(s); });
   return pdfLib;
 }
-const PDF_OPT = {
-  margin: [6, 0, 8, 0], image: { type: "jpeg", quality: 0.95 },
-  html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: 794 },
-  jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-  pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".pd-h", ".pd-meta"] }
-};
+function pdfLogo() {
+  return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null);
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(IC.logo.replace("<svg ", '<svg width="480" height="739" ')); });
+}
+async function buildPdf(name) {
+  await loadPdfLib();
+  if (document.fonts) { try { await Promise.all([document.fonts.load('400 20px TSA'), document.fonts.load('700 20px TSA')]); } catch (e) {} }
+  const r = repData(), st = D.statuses, logo = await pdfLogo();
+  const W = 210, H = 297, K = 7.56, M = 16, BOT = H - 18, F = 'TSA, "TheSans Arabic", sans-serif';
+  const pt = v => v * 0.3528;
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+  let cv = null, x = null, y = 0, n = 0;
+  const font = (size, b) => { x.font = `${b ? 700 : 400} ${pt(size)}px ${F}`; };
+  const wid = (s, size, b) => { font(size, b); x.direction = "rtl"; return x.measureText(s).width; };
+  const txt = (s, xx, yy, size, o = {}) => { font(size, o.b); x.fillStyle = o.c || "#0B2340"; x.direction = o.ltr ? "ltr" : "rtl"; x.textAlign = o.a || "right"; x.textBaseline = "middle"; x.fillText(s, xx, yy); };
+  const wrap = (s, w, size, b) => { const out = []; let cur = ""; String(s).split(/\s+/).filter(Boolean).forEach(t => { const tr = cur ? cur + " " + t : t; if (!cur || wid(tr, size, b) <= w) cur = tr; else { out.push(cur); cur = t; } }); out.push(cur); return out; };
+  const flush = () => {
+    if (!cv) return;
+    x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.beginPath(); x.moveTo(M, H - 13); x.lineTo(W - M, H - 13); x.stroke();
+    txt("modon.gov.sa     |     8002499944", W / 2, H - 8.5, 9, { c: "#447B97", a: "center", ltr: 1 });
+    txt("صفحة " + n, W - M, H - 8.5, 9, { c: "#447B97" });
+    if (n > 1) doc.addPage();
+    const __u = cv.toDataURL("image/jpeg", 0.92); (window.__pages = window.__pages || []).push(__u); doc.addImage(__u, "JPEG", 0, 0, W, H);
+    cv.width = cv.height = 0; cv = null;
+  };
+  const page = () => {
+    flush(); n++;
+    cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    x = cv.getContext("2d"); x.scale(K, K); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); y = 14;
+  };
+  page();
+  /* top band, as in the printed report */
+  x.fillStyle = "#0B2340"; x.fillRect(0, 0, W, 46);
+  if (logo) { const lh = 30, lw = lh * 480 / 739; x.drawImage(logo, W - M - lw, 8, lw, lh); }
+  txt("تقرير المهام", M, 20, 22, { b: 1, c: "#F1F2F2", a: "left" });
+  txt("قسم الهوية والمحتوى", M, 30, 11, { c: "#96D9E8", a: "left" });
+  x.fillStyle = "#96D9E8"; x.fillRect(0, 46, W, 2.2); y = 56;
+  /* who, period, issue date */
+  const scope = rSel.size ? [...rSel].join("، ") : "جميع المصممين";
+  const period = r.from || r.to ? `${r.from || "البداية"} ← ${r.to || "اليوم"}` : "كل الفترات";
+  const meta = [["التقرير عن", scope], ["الفترة", period], ["تاريخ الإصدار", D.today || ymd(new Date())]];
+  const mw = (W - 2 * M) / 3, mh = 15;
+  x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.strokeRect(M, y, W - 2 * M, mh);
+  meta.forEach(([b, v], i) => {
+    const rx = W - M - i * mw;
+    if (i) { x.beginPath(); x.moveTo(rx, y); x.lineTo(rx, y + mh); x.stroke(); }
+    txt(b, rx - 4, y + 4.6, 8.5, { c: "#447B97", b: 1 });
+    let sz = 10.5; while (sz > 7 && wid(v, sz, 1) > mw - 8) sz -= 0.5;
+    txt(v, rx - 4, y + 10.4, sz, { b: 1 });
+  });
+  y += mh + 4;
+  const head = (title, count) => {
+    if (y + 30 > BOT) page();
+    y += 5;
+    x.fillStyle = "#96D9E8"; x.fillRect(W - M - 1.6, y, 1.6, 5);
+    txt(title, W - M - 4.6, y + 2.6, 13, { b: 1 });
+    txt(count, W - M - 4.6 - wid(title, 13, 1) - 3, y + 2.9, 9.5, { c: "#447B97", b: 1 });
+    y += 8;
+  };
+  const LH = pt(9.5) * 1.45;
+  const table = (cols, rows) => {
+    const tw = W - 2 * M, xs = []; let acc = W - M;
+    cols.forEach(c => { xs.push(acc); acc -= c.w * tw; });
+    const cell = (s, i, size, b, c, yy, hgt) => {
+      const col = cols[i], cw = col.w * tw, lines = col.wrap ? wrap(s, cw - 5, size, b) : [s];
+      const top = yy + (hgt - lines.length * LH) / 2 + LH / 2;
+      lines.forEach((l, k) => col.n ? txt(l, xs[i] - cw / 2, top + k * LH, size, { b, c, a: "center", ltr: col.ltr }) : txt(l, xs[i] - 2.5, top + k * LH, size, { b, c }));
+    };
+    const hdr = () => {
+      const hh = Math.max(...cols.map(c => wrap(c.t, c.w * tw - 4, 9.5, 1).length)) * LH + 4.8;
+      x.fillStyle = "#0B2340"; x.fillRect(M, y, tw, hh);
+      cols.forEach((c, i) => { const lines = wrap(c.t, c.w * tw - 4, 9.5, 1), top = y + (hh - lines.length * LH) / 2 + LH / 2;
+        lines.forEach((l, k) => txt(l, c.n ? xs[i] - c.w * tw / 2 : xs[i] - 2.5, top + k * LH, 9.5, { b: 1, c: "#F1F2F2", a: c.n ? "center" : "right" })); });
+      y += hh;
+    };
+    hdr();
+    rows.forEach((row, ri) => {
+      const b = !!row.tot;
+      const rh = Math.max(...row.cells.map((s, i) => cols[i].wrap ? wrap(s, cols[i].w * tw - 5, 9.5, b).length : 1)) * LH + 4.4;
+      if (y + rh > BOT) { page(); hdr(); }
+      if (row.tot || ri % 2) { x.fillStyle = row.tot ? "#CAECF4" : "#EAF7FA"; x.fillRect(M, y, tw, rh); }
+      row.cells.forEach((s, i) => cell(s, i, 9.5, b || (row.boldAt === i), null, y, rh));
+      x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.beginPath(); x.moveTo(M, y + rh); x.lineTo(W - M, y + rh); x.stroke();
+      y += rh;
+    });
+  };
+  /* totals per designer */
+  head("إجمالي الأعمال", r.list.length + " مهمة");
+  const nw = 0.72 / (st.length + 1);
+  const sumRows = [];
+  r.names.forEach(nm => { const a = r.by[nm]; if (!a.length && !D.team.includes(nm)) return;
+    sumRows.push({ boldAt: 1, cells: [nm || "بدون مصمم", String(a.length)].concat(st.map(s => String(a.filter(t => t.status === s.k).length || "–"))) }); });
+  if (r.names.length > 1) sumRows.push({ tot: 1, cells: ["المجموع", String(r.list.length)].concat(st.map(s => String(r.list.filter(t => t.status === s.k).length || "–"))) });
+  table([{ t: "المصمم", w: 0.28, wrap: 1 }, { t: "الإجمالي", w: nw, n: 1 }].concat(st.map(s => ({ t: s.k, w: nw, n: 1 }))), sumRows);
+  /* each designer's tasks */
+  r.names.forEach(nm => { const a = r.by[nm]; if (!a.length) return;
+    head(nm || "بدون مصمم", a.length + " مهمة");
+    table([{ t: "المهمة", w: 0.46, wrap: 1 }, { t: "الحالة", w: 0.2, wrap: 1 }, { t: "التاريخ", w: 0.14, n: 1, ltr: 1 }, { t: "طلب من", w: 0.2, wrap: 1 }],
+      a.map(t => ({ cells: [t.title || "–", t.status || "–", t.date || "–", t.req || "–"] })));
+  });
+  flush();
+  doc.setProperties({ title: name.replace(/\.pdf$/, "") });
+  return doc.output("blob");
+}
 let pdfFile = null;
 function repBtn(txt, busy) { const b = $("repPdf"); b.textContent = txt; b.disabled = !!busy; }
 async function sharePdf() {
@@ -1469,18 +1548,14 @@ async function repPdf() {
   if (pdfFile) return sharePdf();
   repBtn("جارٍ تجهيز الملف…", true);
   const name = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date())) + ".pdf";
-  const src = document.createElement("div"); src.className = "pdfsrc"; src.innerHTML = repHtml();
   try {
-    await loadPdfLib();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const blob = await html2pdf().set(PDF_OPT).from(src).outputPdf("blob");
-    const f = new File([blob], name, { type: "application/pdf" });
+    const f = new File([await buildPdf(name)], name, { type: "application/pdf" });
     const phone = matchMedia("(pointer:coarse)").matches;
     if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { pdfFile = f; return sharePdf(); }
     downloadPdf(f); repBtn("حفظ PDF"); toast("تم حفظ التقرير");
   } catch (err) { repBtn("حفظ PDF"); toast("تعذّر تجهيز الملف، جرّب مرة ثانية"); }
 }
-window.__t = {get D() { return D; }, repHtml, loadPdfLib, PDF_OPT};
+window.__t = {get D() { return D; }, buildPdf};
 let aKind = "designer";
 function openAdd(kind) {
   aKind = kind; $("adT").textContent = kind === "designer" ? "إضافة مصمم" : "إضافة مشرف";
@@ -2125,16 +2200,10 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 addEventListener("load", () => setTimeout(async () => {
   const out = document.createElement("div"); out.id = "T"; out.style.cssText = "position:fixed;inset:0;z-index:99999;background:#777;overflow:auto;padding:10px;direction:ltr"; document.body.appendChild(out);
   try {
-    const D = __t.D, repHtml = __t.repHtml, loadPdfLib = __t.loadPdfLib, PDF_OPT = __t.PDF_OPT;
-    const base = D.tasks.slice(); let k = 0; while (D.tasks.length < 45) { const t = {...base[k % base.length]}; t.id = "x" + k; t.title = t.title + " رقم " + k + " لاختبار الصفحات الطويلة"; D.tasks.push(t); k++; }
-    await loadPdfLib(); await document.fonts.ready;
-    const mk = () => { const d = document.createElement("div"); d.className = "pdfsrc"; d.innerHTML = repHtml(); return d; };
-    const pdf = await html2pdf().set(PDF_OPT).from(mk()).toPdf().get("pdf");
-    const blob = pdf.output("blob");
-    out.innerHTML = '<p id="Tinfo" style="color:#fff;font:16px sans-serif">pages ' + pdf.internal.getNumberOfPages() + ' size ' + blob.size + '</p>';
-    for (let i = 1; i <= pdf.internal.getNumberOfPages(); i++) { /* nothing */ }
-    const c = await html2pdf().set(PDF_OPT).from(mk()).toCanvas().get("canvas"); c.style.width = "560px"; c.style.display = "block"; c.style.background = "#fff"; out.appendChild(c);
-    const e = document.createElement("iframe"); e.style.cssText = "width:600px;height:850px;background:#fff"; e.src = URL.createObjectURL(blob); out.appendChild(e);
+    const D = __t.D; const base = D.tasks.slice(); let k = 0; while (D.tasks.length < 45) { const t = {...base[k % base.length]}; t.id = "x" + k; t.title = t.title + " رقم " + k + (k % 4 ? "" : " وهذا عنوان طويل جدا لاختبار التفاف النص داخل خانة المهمة في التقرير"); D.tasks.push(t); k++; }
+    const t0 = performance.now(); const blob = await __t.buildPdf("test.pdf");
+    out.innerHTML = '<p style="color:#fff;font:16px sans-serif">pages ' + __pages.length + ' size ' + blob.size + ' ms ' + Math.round(performance.now() - t0) + '</p>';
+    __pages.forEach(u => { const im = new Image(); im.src = u; im.style.cssText = "width:620px;display:block;margin:0 0 10px;border:1px solid #333"; out.appendChild(im); });
   } catch (err) { out.textContent = "ERR " + (err && err.stack || err); }
 }, 1500));
 </script>
