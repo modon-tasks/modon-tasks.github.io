@@ -330,6 +330,36 @@ html.app .topsafe{display:block}
 .addp button{flex:none;border:1px solid var(--edge);background:var(--g2);color:#fff;padding:0 18px;min-height:46px;font-weight:700;border-radius:14px}
 .addp button:active{transform:scale(.95)}
 #printDoc{display:none}
+.rhint{margin:8px 2px 0;font-size:12px;color:var(--soft);text-align:center}
+/* importance and confidentiality */
+.flg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.fc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid transparent;line-height:1.7;white-space:nowrap}
+.fc svg{width:12px;height:12px;flex:none}
+.fc.u{background:rgba(229,83,75,.2);border-color:rgba(229,83,75,.5);color:#FF9A93}
+.fc.i{background:rgba(240,168,48,.18);border-color:rgba(240,168,48,.45);color:#FFCB6B}
+.fc.s{background:rgba(241,242,242,.1);border-color:rgba(241,242,242,.3);color:var(--ink)}
+.m-light .fc.u{background:rgba(229,83,75,.12);border-color:rgba(196,64,60,.38);color:#B3322D}
+.m-light .fc.i{background:rgba(240,168,48,.16);border-color:rgba(176,112,0,.32);color:#8A5600}
+.m-light .fc.s{background:rgba(11,35,64,.07);border-color:rgba(11,35,64,.22);color:#0B2340}
+.st.pr{grid-template-columns:repeat(3,1fr)}
+.rlk svg{width:12px;height:12px;vertical-align:-1px;margin-inline-end:4px;opacity:.8}
+.st.pr button{min-height:46px;justify-content:center;gap:6px}
+.st.pr button svg{width:15px;height:15px;flex:none}
+.sec{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:auto;gap:12px;width:100%;text-align:start;border:1px solid var(--edge);background:var(--g1);border-radius:14px;padding:10px 12px;min-height:58px;color:var(--ink);font:inherit;cursor:pointer;flex:none;box-sizing:border-box}
+.sec .sk{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(127,140,150,.18);flex:none;transition:background-color .25s,color .25s}
+.sec .sk svg{width:19px;height:19px}
+.sec .stx{flex:1;display:grid;gap:2px;min-width:0}
+.sec .stx b{font-size:15px}
+.sec .stx small{font-size:12px;color:var(--soft);line-height:1.5;display:block}
+.sec .sw{width:46px;height:28px;border-radius:999px;background:rgba(127,140,150,.4);position:relative;flex:none;transition:background-color .25s}
+.sec .sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.4,.6,1)}
+.sec[aria-pressed=true]{border-color:rgba(150,217,232,.6)}
+.sec[aria-pressed=true] .sk{background:#96D9E8;color:#0B2340}
+.sec[aria-pressed=true] .sw{background:#2FB574}
+.sec[aria-pressed=true] .sw::after{transform:translateX(-18px)}
+.m-light .sec[aria-pressed=true]{border-color:rgba(11,35,64,.35)}
+.m-light .sec[aria-pressed=true] .sk{background:#0B2340;color:#fff}
+#repPdf[disabled]{opacity:.7}
 @media print{
  @page{size:A4;margin:0}
  html,body{background:#fff!important}
@@ -1066,7 +1096,8 @@ body:not(.side) .bar .lg svg{height:56px;width:auto}
     <div class="rsec"><h4>التقرير عن</h4><div class="pick" id="rWho"></div>
       <div class="r2"><label style="display:grid;gap:4px;font-size:13px">من تاريخ<input type="date" id="rFrom"></label><label style="display:grid;gap:4px;font-size:13px">إلى تاريخ<input type="date" id="rTo"></label></div></div>
     <div id="repOut"></div>
-    <button class="save" id="repPdf">إصدار التقرير PDF</button>
+    <button class="save" id="repPdf">حفظ PDF</button>
+    <p class="rhint" id="repHint">في الجوال تفتح لك المشاركة، واختر منها حفظ في الملفات أو أرسله مباشرة</p>
   </div>
 </section>
 <div id="printDoc" aria-hidden="true"></div>
@@ -1095,6 +1126,8 @@ body:not(.side) .bar .lg svg{height:56px;width:auto}
       <input id="fReqOther" placeholder="اكتب اسم من طلب المهمة" style="display:none"></div>
     <label><span class="lbl"><span class="ic" data-i="date"></span>التاريخ</span><input type="date" id="fDate" required></label>
     <div style="display:grid;gap:6px"><span class="lbl">حالة العمل</span><div class="st" id="fSt"></div></div>
+    <div style="display:grid;gap:6px"><span class="lbl">أهمية العمل</span><div class="st pr" id="fPrio"></div></div>
+    <div class="secw"><button type="button" class="sec" id="fSec" aria-pressed="false"><span class="sk"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg></span><span class="stx"><b>مهمة سرية</b><small>تظهر بقفل للتذكير بعدم مشاركة محتواها مع أحد</small></span><span class="sw" aria-hidden="true"></span></button></div>
     <label><span class="lbl"><span class="ic" data-i="notes"></span>ملاحظات</span><textarea id="fNotes" placeholder="تفاصيل، روابط، ملاحظات المراجعة"></textarea></label>
     <p class="meta" id="fMeta"></p>
   </form>
@@ -1111,6 +1144,31 @@ const KC = {start: "#94A3B8", prog: "#3B8FE8", review: "#F0A830", done: "#2FB574
 const ICK = {"لم يبدأ":"start","قيد التنفيذ":"prog","بانتظار المراجعة":"review","تم التسليم":"done","متوقف":"stop"};
 const SHORT = {"لم يبدأ":"لم يبدأ","قيد التنفيذ":"التنفيذ","بانتظار المراجعة":"المراجعة","تم التسليم":"التسليم","متوقف":"متوقف"};
 const OTHER = "أخرى";
+/* importance and confidentiality ride in the task notes as one last line, like ⟦عاجلة · سرية⟧,
+   so the sheet and its script keep working with no new columns */
+const PRIO = ["عادية", "مهمة", "عاجلة"], PRANK = {"عاجلة": 0, "مهمة": 1};
+const PCOL = {"عادية": "#94A3B8", "مهمة": "#F0A830", "عاجلة": "#E5534B"};
+const TAG = /(?:^|\n)⟦([^⟧\n]*)⟧\s*$/;
+const tagIn = t => {
+  if (!t || typeof t !== "object") return t;
+  const n = String(t.notes ?? ""), m = TAG.exec(n);
+  if (m) { const w = m[1].split("·").map(v => v.trim()); t.notes = n.slice(0, m.index).trim(); t.prio = w.includes("عاجلة") ? "عاجلة" : w.includes("مهمة") ? "مهمة" : ""; t.secret = w.includes("سرية"); }
+  else { t.prio = PRANK[t.prio] !== undefined ? t.prio : ""; t.secret = !!t.secret; }
+  return t;
+};
+const tagOut = t => {
+  const o = {...t}, w = [PRANK[o.prio] !== undefined ? o.prio : "", o.secret ? "سرية" : ""].filter(Boolean);
+  delete o.prio; delete o.secret;
+  o.notes = String(o.notes ?? "").replace(TAG, "").trim();
+  if (w.length) o.notes = (o.notes ? o.notes + "\n" : "") + "⟦" + w.join(" · ") + "⟧";
+  return o;
+};
+const shown = t => t.title;
+const PIC = {"مهمة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg>',
+  "عاجلة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></svg>',
+  "عادية": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>'};
+const LOCK = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>';
+const flags = x => (x.prio || x.secret) ? `<span class="flg">${x.prio === "عاجلة" ? `<span class="fc u">${PIC["عاجلة"]}عاجلة</span>` : x.prio === "مهمة" ? `<span class="fc i">${PIC["مهمة"]}مهمة</span>` : ""}${x.secret ? `<span class="fc s">${LOCK}سرية، لا تُشارك</span>` : ""}</span>` : "";
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const ic = (k, w) => `<span class="ic${w ? " w" : ""}">${IC[k] || ""}</span>`;
@@ -1123,7 +1181,8 @@ const showD = s => { const d = parse(s); return d ? fD.format(d) : "—"; };
 let teamOpen = false;
 const GS = typeof google !== "undefined" && google.script && google.script.run;
 
-let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", undo = null, busy = false;
+let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", fPrio = "عادية", fSec = false, undo = null, busy = false;
+(D.tasks || []).forEach(tagIn);
 /* designers show in this order: Nader first, Ali last, the others as the sheet lists them (the sheet itself is not changed) */
 (() => {
   const rank = n => { n = String(n || "").trim(); return n === "نادر" ? 0 : n === "علي" ? 2 : 1; };
@@ -1141,7 +1200,9 @@ function call(fn, arg, code) {
   // الرمز يُرسل مرة وحدة فقط (من شاشة الدخول)، وباقي الطلبات تستخدم مفتاح الجهاز
   const k = code || localStorage.getItem("mt-key");
   if (!k) return Promise.reject(new Error("nokey"));
+  if (fn === "apiSave") arg = tagOut(arg);
   return fetch(API, {method: "POST", body: JSON.stringify({fn, arg, k})}).then(x => x.json()).then(d => {
+    if (Array.isArray(d.tasks)) d.tasks.forEach(tagIn);
     if (d.error === "auth") { if (!code && localStorage.getItem("mt-key") === k) lockOut(); throw new Error("auth"); }
     if (d.error) throw new Error(d.error);
     if (d.token) { localStorage.setItem("mt-key", d.token); delete d.token; } // بعد أول دخول بالرمز، الجهاز يحفظ مفتاحه (صالح سنة) بدل الرمز
@@ -1244,7 +1305,8 @@ function _render() {
   $("board").innerHTML = D.statuses.map(s => {
     let a = L.filter(x => x.status === s.k);
     const tot = a.length;
-    a.sort(s.cap ? (x, y) => y.updated - x.updated : (x, y) => (y.date || "").localeCompare(x.date || "") || y.updated - x.updated);
+    const pr = t => PRANK[t.prio] ?? 2;
+    a.sort(s.cap ? (x, y) => y.updated - x.updated : (x, y) => pr(x) - pr(y) || (y.date || "").localeCompare(x.date || "") || y.updated - x.updated);
     const hidden = s.cap && !more && tot > s.cap ? tot - s.cap : 0;
     if (hidden) a = a.slice(0, s.cap);
     const mb = s.cap && tot > s.cap ? `<button class="more" id="moreBtn">${more ? "إخفاء الأقدم" : "عرض المزيد (" + hidden + ")"}</button>` : "";
@@ -1262,8 +1324,8 @@ function card(x) {
   const moves = nz ? `<button class="act mv nx" data-st="${ICK[nz.k]}" data-a="move" data-to="${esc(nz.k)}" title="نقل إلى: ${esc(nz.k)}" aria-label="نقل إلى: ${esc(nz.k)}" style="--c:${nz.bg}">${ic(ICK[nz.k])}<em aria-hidden="true"><svg class="sf ar" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg></em></button>` : "";
   const pk = si >= 1 && si <= 3 ? ks[si - 1] : null, pz = pk && D.statuses.find(z => z.k === pk);
   const back = pz ? `<button class="act mv nx pv" data-st="${ICK[pz.k]}" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" aria-label="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true"><svg class="sf ar" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></em>${ic(ICK[pz.k])}</button>` : "";
-  return `<article class="tk${open ? " open" : ""}" data-st="${ICK[x.status] || "start"}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
-  <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>
+  return `<article class="tk${open ? " open" : ""}${x.prio === "عاجلة" ? " pu" : ""}${x.secret ? " sc" : ""}" data-st="${ICK[x.status] || "start"}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
+  <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>${flags(x)}
   <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div></div>
   <div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
   ${back}${moves}<span class="tools2"><button type="button" class="cb" data-a="who" title="نقل المهمة لمصمم آخر" aria-label="نقل المهمة لمصمم آخر"><svg class="sf" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M253.66,133.66l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L216,132.69V128A88,88,0,0,0,56.49,76.67a8,8,0,0,1-13-9.34A104,104,0,0,1,232,128v4.69l10.34-10.35a8,8,0,0,1,11.32,11.32Zm-41.18,55A104,104,0,0,1,24,128v-4.69L13.66,133.66A8,8,0,0,1,2.34,122.34l24-24a8,8,0,0,1,11.32,0l24,24a8,8,0,0,1-11.32,11.32L40,123.31V128a87.62,87.62,0,0,0,22.24,58.41A79.66,79.66,0,0,1,98.3,157.66a48,48,0,1,1,59.4,0,79.59,79.59,0,0,1,36.08,28.78,89.68,89.68,0,0,0,5.71-7.11,8,8,0,0,1,13,9.34ZM128,152a32,32,0,1,0-32-32A32,32,0,0,0,128,152Zm0,64a88.2,88.2,0,0,0,53.92-18.49,64,64,0,0,0-107.84,0A87.57,87.57,0,0,0,128,216Z"/></svg></button><button type="button" class="cb del" data-a="delq" title="حذف المهمة" aria-label="حذف المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>تأكيد الحذف</span></button></span></div>
@@ -1287,6 +1349,13 @@ function setSt(k) {
   $("fSt").innerHTML = D.statuses.map(s => `<button type="button" data-k="${esc(s.k)}" aria-pressed="${s.k === k}" style="--c:${s.bg};--t:${s.fg}">${ic(ICK[s.k], s.k === k && s.fg === "#FFFFFF")}${esc(s.k)}</button>`).join("");
 }
 $("fSt").onclick = e => { const b = e.target.closest("button"); if (b) setSt(b.dataset.k); };
+function setPrio(k) {
+  fPrio = PRIO.includes(k) ? k : "عادية";
+  $("fPrio").innerHTML = PRIO.map(p => `<button type="button" data-k="${p}" aria-pressed="${p === fPrio}" style="--c:${PCOL[p]}">${PIC[p]}${p}</button>`).join("");
+}
+$("fPrio").onclick = e => { const b = e.target.closest("button"); if (b) setPrio(b.dataset.k); };
+function setSec(v) { fSec = !!v; $("fSec").setAttribute("aria-pressed", String(fSec)); }
+$("fSec").onclick = () => setSec(!fSec);
 function openF(x) {
   editing = x ? x.id : null;
   $("fTitleH").textContent = x ? "تفاصيل المهمة" : "مهمة جديدة";
@@ -1298,6 +1367,7 @@ function openF(x) {
   $("fDate").value = x ? (x.date || D.today) : D.today;
   setSt(x ? x.status : (D.sidebar ? D.statuses[0].k : (lane === "تم التسليم" || lane === "متوقف" ? D.statuses[0].k : lane)));
   $("fNotes").value = x ? x.notes : "";
+  setPrio(x && x.prio ? x.prio : "عادية"); setSec(x ? x.secret : false);
   $("fMeta").innerHTML = x && x.updated ? ic("time") + "آخر تحديث: " + esc(fT.format(new Date(x.updated))) : "";
   $("delBtn").style.display = x ? "" : "none";
   $("sheet").classList.add("on"); $("dim").classList.add("on"); $("fabs").classList.add("hide"); $("sheet").setAttribute("aria-hidden", "false");
@@ -1310,7 +1380,7 @@ async function save() {
   const title = $("fTitle").value.trim();
   if (!title) { $("fTitle").focus(); return; }
   const r = fReq === OTHER ? ($("fReqOther").value.trim() || OTHER) : fReq;
-  const o = {id: editing || "", title, who: fWho, req: r, date: $("fDate").value, status: fSt, notes: $("fNotes").value.trim()};
+  const o = {id: editing || "", title, who: fWho, req: r, date: $("fDate").value, status: fSt, notes: $("fNotes").value.trim(), prio: fPrio === "عادية" ? "" : fPrio, secret: fSec};
   $("saveBtn").disabled = true; $("saveBtn").textContent = "جارٍ الحفظ…";
   try {
     const nd = await call("apiSave", o); flashId = o.id || (nd.tasks.slice().sort((x, y) => y.updated - x.updated)[0] || {}).id; Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters});
@@ -1350,9 +1420,10 @@ function openRep() {
 }
 function closePw() { $("pwdlg").hidden = true; $("repPw").value = ""; }
 function showRep() {
+  loadPdfLib().catch(() => {});
   $("rep").classList.add("on"); $("dim").classList.add("on"); $("fabs").classList.add("hide"); $("rep").setAttribute("aria-hidden", "false"); drawRep();
 }
-function closeRep() { repPw = ""; $("rep").classList.remove("on"); $("dim").classList.remove("on"); $("fabs").classList.remove("hide"); $("rep").setAttribute("aria-hidden", "true"); }
+function closeRep() { repPw = ""; pdfFile = null; repBtn("حفظ PDF"); $("rep").classList.remove("on"); $("dim").classList.remove("on"); $("fabs").classList.remove("hide"); $("rep").setAttribute("aria-hidden", "true"); }
 async function repUnlock(e) {
   e.preventDefault();
   const pw = $("repPw").value.trim(); if (!pw) return;
@@ -1383,28 +1454,142 @@ function drawRep() {
   h += `</tbody></table></div></div>`;
   r.names.forEach(n => { const a = r.by[n]; if (!a.length) return;
     h += `<div class="rsec"><h4>${esc(n || "بدون مصمم")} <small>${a.length} مهمة</small></h4><div class="rtw"><table class="rt"><thead><tr><th>المهمة</th><th>الحالة</th><th class="n">التاريخ</th><th>طلب من</th></tr></thead><tbody>` +
-      a.map(t => { const s = stOf(t.status); return `<tr><td>${esc(t.title)}</td><td style="white-space:nowrap"><span class="dot" style="background:${s.bg}"></span>${esc(s.k)}</td><td class="n">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`; }).join("") +
+      a.map(t => { const s = stOf(t.status); return `<tr><td>${t.secret ? `<span class="rlk">${LOCK}</span>` : ""}${esc(shown(t))}</td><td style="white-space:nowrap"><span class="dot" style="background:${s.bg}"></span>${esc(s.k)}</td><td class="n">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`; }).join("") +
       `</tbody></table></div></div>`; });
   $("repOut").innerHTML = h;
 }
-function repPdf() {
-  const r = repData(), st = D.statuses;
+/* the report is drawn page by page on canvas, so Arabic letters join exactly as on screen, then packed into a PDF file */
+let pdfLib = null;
+function loadPdfLib() {
+  if (window.jspdf) return Promise.resolve();
+  if (!pdfLib) pdfLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/jspdf.umd.min.js"; s.onload = ok; s.onerror = () => { pdfLib = null; no(new Error("lib")); }; document.head.appendChild(s); });
+  return pdfLib;
+}
+function pdfLogo() {
+  return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null);
+    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(IC.logo.replace("<svg ", '<svg width="480" height="739" ')); });
+}
+async function buildPdf(name) {
+  await loadPdfLib();
+  if (document.fonts) { try { await Promise.all([document.fonts.load('400 20px TSA'), document.fonts.load('700 20px TSA')]); } catch (e) {} }
+  const r = repData(), st = D.statuses, logo = await pdfLogo();
+  const W = 210, H = 297, K = 7.56, M = 16, BOT = H - 18, F = 'TSA, "TheSans Arabic", sans-serif';
+  const pt = v => v * 0.3528;
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
+  let cv = null, x = null, y = 0, n = 0;
+  const font = (size, b) => { x.font = `${b ? 700 : 400} ${pt(size)}px ${F}`; };
+  const wid = (s, size, b) => { font(size, b); x.direction = "rtl"; return x.measureText(s).width; };
+  const txt = (s, xx, yy, size, o = {}) => { font(size, o.b); x.fillStyle = o.c || "#0B2340"; x.direction = o.ltr ? "ltr" : "rtl"; x.textAlign = o.a || "right"; x.textBaseline = "middle"; x.fillText(s, xx, yy); };
+  const wrap = (s, w, size, b) => { const out = []; let cur = ""; String(s).split(/\s+/).filter(Boolean).forEach(t => { const tr = cur ? cur + " " + t : t; if (!cur || wid(tr, size, b) <= w) cur = tr; else { out.push(cur); cur = t; } }); out.push(cur); return out; };
+  const flush = () => {
+    if (!cv) return;
+    x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.beginPath(); x.moveTo(M, H - 13); x.lineTo(W - M, H - 13); x.stroke();
+    txt("modon.gov.sa     |     8002499944", W / 2, H - 8.5, 9, { c: "#447B97", a: "center", ltr: 1 });
+    txt("صفحة " + n, W - M, H - 8.5, 9, { c: "#447B97" });
+    if (n > 1) doc.addPage();
+    doc.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, W, H);
+    cv.width = cv.height = 0; cv = null;
+  };
+  const page = () => {
+    flush(); n++;
+    cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    x = cv.getContext("2d"); x.scale(K, K); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); y = 14;
+  };
+  page();
+  /* top band, as in the printed report */
+  x.fillStyle = "#0B2340"; x.fillRect(0, 0, W, 46);
+  if (logo) { const lh = 30, lw = lh * 480 / 739; x.drawImage(logo, W - M - lw, 8, lw, lh); }
+  txt("تقرير المهام", M, 20, 22, { b: 1, c: "#F1F2F2", a: "left" });
+  txt("قسم الهوية والمحتوى", M, 30, 11, { c: "#96D9E8", a: "left" });
+  x.fillStyle = "#96D9E8"; x.fillRect(0, 46, W, 2.2); y = 56;
+  /* who, period, issue date */
   const scope = rSel.size ? [...rSel].join("، ") : "جميع المصممين";
   const period = r.from || r.to ? `${r.from || "البداية"} ← ${r.to || "اليوم"}` : "كل الفترات";
-  let h = `<div class="pd-band"><span class="pd-logo">${IC.logo}</span><div class="pd-t"><h1>تقرير المهام</h1><p>قسم الهوية والمحتوى</p></div></div><div class="pd-strip"></div><div class="pd-body">` +
-    `<div class="pd-meta"><div><b>التقرير عن</b><span>${esc(scope)}</span></div><div><b>الفترة</b><span>${esc(period)}</span></div><div><b>تاريخ الإصدار</b><span>${esc(D.today || ymd(new Date()))}</span></div></div>` +
-    `<div class="pd-h">إجمالي الأعمال <small>${r.list.length} مهمة</small></div><table class="pd-tb"><thead><tr><th>المصمم</th><th class="n">الإجمالي</th>${st.map(s => `<th class="n">${esc(s.k)}</th>`).join("")}</tr></thead><tbody>`;
-  r.names.forEach(n => { const a = r.by[n]; if (!a.length && !D.team.includes(n)) return;
-    h += `<tr><td>${esc(n || "بدون مصمم")}</td><td class="n"><b>${a.length}</b></td>${st.map(s => `<td class="n">${a.filter(t => t.status === s.k).length || "–"}</td>`).join("")}</tr>`; });
-  if (r.names.length > 1) h += `<tr class="tot"><td>المجموع</td><td class="n">${r.list.length}</td>${st.map(s => `<td class="n">${r.list.filter(t => t.status === s.k).length || "–"}</td>`).join("")}</tr>`;
-  h += `</tbody></table>`;
-  r.names.forEach(n => { const a = r.by[n]; if (!a.length) return;
-    h += `<div class="pd-h">${esc(n || "بدون مصمم")} <small>${a.length} مهمة</small></div><table class="pd-tb"><thead><tr><th style="width:46%">المهمة</th><th>الحالة</th><th class="n">التاريخ</th><th>طلب من</th></tr></thead><tbody>` +
-      a.map(t => `<tr><td>${esc(t.title)}</td><td style="white-space:nowrap">${esc(t.status)}</td><td class="n" style="white-space:nowrap">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`).join("") + `</tbody></table>`; });
-  h += `<div class="pd-foot">modon.gov.sa<i></i>8002499944</div></div>`;
-  $("printDoc").innerHTML = h;
-  const t = document.title; document.title = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date()));
-  setTimeout(() => { window.print(); setTimeout(() => { document.title = t; closeRep(); }, 800); }, 60);
+  const meta = [["التقرير عن", scope], ["الفترة", period], ["تاريخ الإصدار", D.today || ymd(new Date())]];
+  const mw = (W - 2 * M) / 3, mh = 15;
+  x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.strokeRect(M, y, W - 2 * M, mh);
+  meta.forEach(([b, v], i) => {
+    const rx = W - M - i * mw;
+    if (i) { x.beginPath(); x.moveTo(rx, y); x.lineTo(rx, y + mh); x.stroke(); }
+    txt(b, rx - 4, y + 4.6, 8.5, { c: "#447B97", b: 1 });
+    let sz = 10.5; while (sz > 7 && wid(v, sz, 1) > mw - 8) sz -= 0.5;
+    txt(v, rx - 4, y + 10.4, sz, { b: 1 });
+  });
+  y += mh + 4;
+  const head = (title, count) => {
+    if (y + 30 > BOT) page();
+    y += 5;
+    x.fillStyle = "#96D9E8"; x.fillRect(W - M - 1.6, y, 1.6, 5);
+    txt(title, W - M - 4.6, y + 2.6, 13, { b: 1 });
+    txt(count, W - M - 4.6 - wid(title, 13, 1) - 3, y + 2.9, 9.5, { c: "#447B97", b: 1 });
+    y += 8;
+  };
+  const LH = pt(9.5) * 1.45;
+  const table = (cols, rows) => {
+    const tw = W - 2 * M, xs = []; let acc = W - M;
+    cols.forEach(c => { xs.push(acc); acc -= c.w * tw; });
+    const cell = (s, i, size, b, c, yy, hgt) => {
+      const col = cols[i], cw = col.w * tw, lines = col.wrap ? wrap(s, cw - 5, size, b) : [s];
+      const top = yy + (hgt - lines.length * LH) / 2 + LH / 2;
+      lines.forEach((l, k) => col.n ? txt(l, xs[i] - cw / 2, top + k * LH, size, { b, c, a: "center", ltr: col.ltr }) : txt(l, xs[i] - 2.5, top + k * LH, size, { b, c }));
+    };
+    const hdr = () => {
+      const hh = Math.max(...cols.map(c => wrap(c.t, c.w * tw - 4, 9.5, 1).length)) * LH + 4.8;
+      x.fillStyle = "#0B2340"; x.fillRect(M, y, tw, hh);
+      cols.forEach((c, i) => { const lines = wrap(c.t, c.w * tw - 4, 9.5, 1), top = y + (hh - lines.length * LH) / 2 + LH / 2;
+        lines.forEach((l, k) => txt(l, c.n ? xs[i] - c.w * tw / 2 : xs[i] - 2.5, top + k * LH, 9.5, { b: 1, c: "#F1F2F2", a: c.n ? "center" : "right" })); });
+      y += hh;
+    };
+    hdr();
+    rows.forEach((row, ri) => {
+      const b = !!row.tot;
+      const rh = Math.max(...row.cells.map((s, i) => cols[i].wrap ? wrap(s, cols[i].w * tw - 5, 9.5, b).length : 1)) * LH + 4.4;
+      if (y + rh > BOT) { page(); hdr(); }
+      if (row.tot || ri % 2) { x.fillStyle = row.tot ? "#CAECF4" : "#EAF7FA"; x.fillRect(M, y, tw, rh); }
+      row.cells.forEach((s, i) => cell(s, i, 9.5, b || (row.boldAt === i), null, y, rh));
+      x.strokeStyle = "#CED3D9"; x.lineWidth = 0.3; x.beginPath(); x.moveTo(M, y + rh); x.lineTo(W - M, y + rh); x.stroke();
+      y += rh;
+    });
+  };
+  /* totals per designer */
+  head("إجمالي الأعمال", r.list.length + " مهمة");
+  const nw = 0.72 / (st.length + 1);
+  const sumRows = [];
+  r.names.forEach(nm => { const a = r.by[nm]; if (!a.length && !D.team.includes(nm)) return;
+    sumRows.push({ boldAt: 1, cells: [nm || "بدون مصمم", String(a.length)].concat(st.map(s => String(a.filter(t => t.status === s.k).length || "–"))) }); });
+  if (r.names.length > 1) sumRows.push({ tot: 1, cells: ["المجموع", String(r.list.length)].concat(st.map(s => String(r.list.filter(t => t.status === s.k).length || "–"))) });
+  table([{ t: "المصمم", w: 0.28, wrap: 1 }, { t: "الإجمالي", w: nw, n: 1 }].concat(st.map(s => ({ t: s.k, w: nw, n: 1 }))), sumRows);
+  /* each designer's tasks */
+  r.names.forEach(nm => { const a = r.by[nm]; if (!a.length) return;
+    head(nm || "بدون مصمم", a.length + " مهمة");
+    table([{ t: "المهمة", w: 0.46, wrap: 1 }, { t: "الحالة", w: 0.2, wrap: 1 }, { t: "التاريخ", w: 0.14, n: 1, ltr: 1 }, { t: "طلب من", w: 0.2, wrap: 1 }],
+      a.map(t => ({ cells: [(t.title || "–") + (t.secret ? " (سرية)" : ""), t.status || "–", t.date || "–", t.req || "–"] })));
+  });
+  flush();
+  doc.setProperties({ title: name.replace(/\.pdf$/, "") });
+  return doc.output("blob");
+}
+let pdfFile = null;
+function repBtn(txt, busy) { const b = $("repPdf"); b.textContent = txt; b.disabled = !!busy; }
+async function sharePdf() {
+  try { await navigator.share({ files: [pdfFile], title: pdfFile.name.replace(/\.pdf$/, "") }); repBtn("حفظ PDF"); pdfFile = null; }
+  catch (err) { repBtn("مشاركة أو حفظ الملف"); if (err && err.name !== "AbortError") toast("اضغط الزر مرة ثانية لحفظ الملف"); }
+}
+function downloadPdf(f) {
+  const u = URL.createObjectURL(f), a = document.createElement("a");
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function repPdf() {
+  if (pdfFile) return sharePdf();
+  repBtn("جارٍ تجهيز الملف…", true);
+  const name = "تقرير المهام - " + (rSel.size ? [...rSel].join("، ") : "الكل") + " - " + (D.today || ymd(new Date())) + ".pdf";
+  try {
+    const f = new File([await buildPdf(name)], name, { type: "application/pdf" });
+    const phone = matchMedia("(pointer:coarse)").matches;
+    if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { pdfFile = f; return sharePdf(); }
+    downloadPdf(f); repBtn("حفظ PDF"); toast("تم حفظ التقرير");
+  } catch (err) { repBtn("حفظ PDF"); toast("تعذّر تجهيز الملف، جرّب مرة ثانية"); }
 }
 let aKind = "designer";
 function openAdd(kind) {
@@ -1434,6 +1619,7 @@ $("pwX").onclick = closePw; $("pwdlg").onclick = e => { if (e.target.id === "pwd
 $("rWho").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = b.dataset.n;
   if (n === "الكل") rSel.clear(); else if (rSel.has(n)) rSel.delete(n); else rSel.add(n); drawRep(); };
 $("rFrom").onchange = drawRep; $("rTo").onchange = drawRep;
+["rWho", "rFrom", "rTo"].forEach(id => $(id).addEventListener(id === "rWho" ? "click" : "change", () => { if (pdfFile) { pdfFile = null; repBtn("حفظ PDF"); } }));
 $("repPdf").onclick = repPdf;
 $("addDesBtn").onclick = () => openAdd("designer"); $("addSupBtn").onclick = () => openAdd("supervisor");
 $("aForm").onsubmit = addPerson; $("aX").onclick = closeAdd; $("adlg").onclick = e => { if (e.target.id === "adlg") closeAdd(); };
@@ -1642,7 +1828,7 @@ function demoCall(fn, arg) {
   const canSys = "Notification" in window;
   const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   let snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", t.title || "", t.who || ""]; }); return o; };
+  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", t.title || "", t.who || "", t.prio || ""]; }); return o; };
   const sysOn = () => canSys && Notification.permission === "granted" && localStorage.getItem(ON) === "1";
   /* the background check keeps running in a hidden tab only when system notifications are on */
   const setBg = () => { window.mtBg = sysOn(); };
@@ -1693,8 +1879,8 @@ function demoCall(fn, arg) {
     if (!old || fn !== "apiGet") return;
     const out = [];
     for (const id in cur) {
-      const [st, title, who] = cur[id], o = old[id];
-      if (!o) out.push({t: "مهمة جديدة", b: title + (who ? " · " + who : "") + " · " + st});
+      const [st, title, who, pr] = cur[id], o = old[id];
+      if (!o) out.push({t: pr === "عاجلة" ? "مهمة عاجلة جديدة" : "مهمة جديدة", b: title + (who ? " · " + who : "") + " · " + st});
       else if (o[0] !== st) out.push({t: "تغيّرت حالة مهمة", b: title + ": " + o[0] + " ← " + st});
     }
     notify(out);
