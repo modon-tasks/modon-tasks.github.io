@@ -1127,7 +1127,7 @@ body:not(.side) .bar .lg svg{height:56px;width:auto}
     <label><span class="lbl"><span class="ic" data-i="date"></span>التاريخ</span><input type="date" id="fDate" required></label>
     <div style="display:grid;gap:6px"><span class="lbl">حالة العمل</span><div class="st" id="fSt"></div></div>
     <div style="display:grid;gap:6px"><span class="lbl">أهمية العمل</span><div class="st pr" id="fPrio"></div></div>
-    <div class="secw"><button type="button" class="sec" id="fSec" aria-pressed="false"><span class="sk"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg></span><span class="stx"><b>مهمة سرية</b><small>تظهر بقفل للتذكير بعدم مشاركتها، ولا يظهر اسمها في التنبيهات وتقرير PDF</small></span><span class="sw" aria-hidden="true"></span></button></div>
+    <div class="secw"><button type="button" class="sec" id="fSec" aria-pressed="false"><span class="sk"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg></span><span class="stx"><b>مهمة سرية</b><small>تظهر بقفل للتذكير بعدم مشاركة محتواها مع أحد</small></span><span class="sw" aria-hidden="true"></span></button></div>
     <label><span class="lbl"><span class="ic" data-i="notes"></span>ملاحظات</span><textarea id="fNotes" placeholder="تفاصيل، روابط، ملاحظات المراجعة"></textarea></label>
     <p class="meta" id="fMeta"></p>
   </form>
@@ -1163,7 +1163,7 @@ const tagOut = t => {
   if (w.length) o.notes = (o.notes ? o.notes + "\n" : "") + "⟦" + w.join(" · ") + "⟧";
   return o;
 };
-const shown = t => t.secret ? "مهمة سرية" : t.title;
+const shown = t => t.title;
 const PIC = {"مهمة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg>',
   "عاجلة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></svg>',
   "عادية": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>'};
@@ -1563,7 +1563,7 @@ async function buildPdf(name) {
   r.names.forEach(nm => { const a = r.by[nm]; if (!a.length) return;
     head(nm || "بدون مصمم", a.length + " مهمة");
     table([{ t: "المهمة", w: 0.46, wrap: 1 }, { t: "الحالة", w: 0.2, wrap: 1 }, { t: "التاريخ", w: 0.14, n: 1, ltr: 1 }, { t: "طلب من", w: 0.2, wrap: 1 }],
-      a.map(t => ({ cells: [shown(t) || "–", t.status || "–", t.date || "–", t.req || "–"] })));
+      a.map(t => ({ cells: [(t.title || "–") + (t.secret ? " (سرية)" : ""), t.status || "–", t.date || "–", t.req || "–"] })));
   });
   flush();
   doc.setProperties({ title: name.replace(/\.pdf$/, "") });
@@ -1828,7 +1828,7 @@ function demoCall(fn, arg) {
   const canSys = "Notification" in window;
   const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   let snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", (t.secret ? "مهمة سرية" : t.title) || "", t.who || "", t.prio || ""]; }); return o; };
+  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", t.title || "", t.who || "", t.prio || ""]; }); return o; };
   const sysOn = () => canSys && Notification.permission === "granted" && localStorage.getItem(ON) === "1";
   /* the background check keeps running in a hidden tab only when system notifications are on */
   const setBg = () => { window.mtBg = sysOn(); };
