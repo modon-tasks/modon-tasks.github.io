@@ -11,12 +11,12 @@
   const st = [{"k":"لم يبدأ","title":"لم يبدأ","bg":"#D8DFE2","fg":"#0B2340","cap":0},{"k":"قيد التنفيذ","title":"قيد التنفيذ","bg":"#6AABE4","fg":"#0B2340","cap":0},{"k":"بانتظار المراجعة","title":"بانتظار المراجعة","bg":"#96D9E8","fg":"#0B2340","cap":0},{"k":"تم التسليم","title":"تم","bg":"#155A7D","fg":"#FFFFFF","cap":2},{"k":"متوقف","title":"متوقف","bg":"#7D8389","fg":"#FFFFFF","cap":0}];
   const T = (id, title, who, req, date, status, notes) => ({id, title, who, req, date, status, notes: notes || "", updated: Date.now() - id.length * 3600e3});
   const data = {today: "2026-12-11", team: ["مصمم 1", "مصمم 2", "مصمم 3"], requesters: ["مشرف 1", "مشرف 2", "أخرى"], statuses: st, tasks: [
-    T("p1", "تصميم منشور مثال", "مصمم 1", "مشرف 1", "2026-12-10", "قيد التنفيذ", "نص تجريبي"),
+    T("p1", "تصميم منشور مثال", "مصمم 1", "مشرف 1", "2026-12-10", "قيد التنفيذ", "نص تجريبي\n⟦عاجلة · سرية⟧"),
     T("p2", "غلاف عرض تقديمي مثال", "مصمم 2", "مشرف 2", "2026-12-12", "قيد التنفيذ"),
-    T("p3", "إنفوجرافيك مثال", "مصمم 3", "مشرف 1", "2026-12-14", "لم يبدأ"),
-    T("p4", "بطاقة دعوة مثال", "مصمم 1", "مشرف 2", "2026-12-15", "لم يبدأ"),
+    T("p3", "إنفوجرافيك مثال", "مصمم 3", "مشرف 1", "2026-12-14", "لم يبدأ", "⟦عاجلة⟧"),
+    T("p4", "بطاقة دعوة مثال", "مصمم 1", "مشرف 2", "2026-12-15", "لم يبدأ", "⟦مهمة⟧"),
     T("p5", "لوحة مطبوعة مثال", "مصمم 2", "مشرف 1", "2026-12-09", "بانتظار المراجعة"),
-    T("p6", "تقرير مصور مثال", "مصمم 3", "مشرف 2", "2026-12-08", "بانتظار المراجعة"),
+    T("p6", "تقرير مصور مثال", "مصمم 3", "مشرف 2", "2026-12-08", "بانتظار المراجعة", "⟦سرية⟧"),
     T("p7", "شعار فعالية مثال", "مصمم 1", "مشرف 1", "2026-12-05", "تم التسليم"),
     T("p8", "قالب عرض مثال", "مصمم 2", "مشرف 2", "2026-12-03", "تم التسليم"),
     T("p9", "فيديو قصير مثال", "مصمم 3", "مشرف 1", "2026-12-01", "متوقف", "بانتظار المحتوى")]};
@@ -31,7 +31,6 @@
   };
 })();
 </script>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#040c18">
@@ -362,6 +361,34 @@ html.app .topsafe{display:block}
 .addp button:active{transform:scale(.95)}
 #printDoc{display:none}
 .rhint{margin:8px 2px 0;font-size:12px;color:var(--soft);text-align:center}
+/* importance and confidentiality */
+.flg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.fc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid transparent;line-height:1.7;white-space:nowrap}
+.fc svg{width:12px;height:12px;flex:none}
+.fc.u{background:rgba(229,83,75,.2);border-color:rgba(229,83,75,.5);color:#FF9A93}
+.fc.i{background:rgba(240,168,48,.18);border-color:rgba(240,168,48,.45);color:#FFCB6B}
+.fc.s{background:rgba(241,242,242,.1);border-color:rgba(241,242,242,.3);color:var(--ink)}
+.m-light .fc.u{background:rgba(229,83,75,.12);border-color:rgba(196,64,60,.38);color:#B3322D}
+.m-light .fc.i{background:rgba(240,168,48,.16);border-color:rgba(176,112,0,.32);color:#8A5600}
+.m-light .fc.s{background:rgba(11,35,64,.07);border-color:rgba(11,35,64,.22);color:#0B2340}
+.st.pr{grid-template-columns:repeat(3,1fr)}
+.rlk svg{width:12px;height:12px;vertical-align:-1px;margin-inline-end:4px;opacity:.8}
+.st.pr button{min-height:46px;justify-content:center;gap:6px}
+.st.pr button svg{width:15px;height:15px;flex:none}
+.sec{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:1px solid var(--edge);background:var(--g1);border-radius:14px;padding:10px 12px;min-height:58px;color:var(--ink);font:inherit;cursor:pointer}
+.sec .sk{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(127,140,150,.18);flex:none;transition:background-color .25s,color .25s}
+.sec .sk svg{width:19px;height:19px}
+.sec .stx{flex:1;display:grid;gap:2px;min-width:0}
+.sec .stx b{font-size:15px}
+.sec .stx small{font-size:12px;color:var(--soft);line-height:1.5}
+.sec .sw{width:46px;height:28px;border-radius:999px;background:rgba(127,140,150,.4);position:relative;flex:none;transition:background-color .25s}
+.sec .sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.4,.6,1)}
+.sec[aria-pressed=true]{border-color:rgba(150,217,232,.6)}
+.sec[aria-pressed=true] .sk{background:#96D9E8;color:#0B2340}
+.sec[aria-pressed=true] .sw{background:#2FB574}
+.sec[aria-pressed=true] .sw::after{transform:translateX(-18px)}
+.m-light .sec[aria-pressed=true]{border-color:rgba(11,35,64,.35)}
+.m-light .sec[aria-pressed=true] .sk{background:#0B2340;color:#fff}
 #repPdf[disabled]{opacity:.7}
 @media print{
  @page{size:A4;margin:0}
@@ -1129,6 +1156,8 @@ body:not(.side) .bar .lg svg{height:56px;width:auto}
       <input id="fReqOther" placeholder="اكتب اسم من طلب المهمة" style="display:none"></div>
     <label><span class="lbl"><span class="ic" data-i="date"></span>التاريخ</span><input type="date" id="fDate" required></label>
     <div style="display:grid;gap:6px"><span class="lbl">حالة العمل</span><div class="st" id="fSt"></div></div>
+    <div style="display:grid;gap:6px"><span class="lbl">أهمية العمل</span><div class="st pr" id="fPrio"></div></div>
+    <button type="button" class="sec" id="fSec" aria-pressed="false"><span class="sk"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg></span><span class="stx"><b>مهمة سرية</b><small>تظهر بقفل للتذكير بعدم مشاركتها، ولا يظهر اسمها في التنبيهات وتقرير PDF</small></span><span class="sw" aria-hidden="true"></span></button>
     <label><span class="lbl"><span class="ic" data-i="notes"></span>ملاحظات</span><textarea id="fNotes" placeholder="تفاصيل، روابط، ملاحظات المراجعة"></textarea></label>
     <p class="meta" id="fMeta"></p>
   </form>
@@ -1145,6 +1174,31 @@ const KC = {start: "#94A3B8", prog: "#3B8FE8", review: "#F0A830", done: "#2FB574
 const ICK = {"لم يبدأ":"start","قيد التنفيذ":"prog","بانتظار المراجعة":"review","تم التسليم":"done","متوقف":"stop"};
 const SHORT = {"لم يبدأ":"لم يبدأ","قيد التنفيذ":"التنفيذ","بانتظار المراجعة":"المراجعة","تم التسليم":"التسليم","متوقف":"متوقف"};
 const OTHER = "أخرى";
+/* importance and confidentiality ride in the task notes as one last line, like ⟦عاجلة · سرية⟧,
+   so the sheet and its script keep working with no new columns */
+const PRIO = ["عادية", "مهمة", "عاجلة"], PRANK = {"عاجلة": 0, "مهمة": 1};
+const PCOL = {"عادية": "#94A3B8", "مهمة": "#F0A830", "عاجلة": "#E5534B"};
+const TAG = /(?:^|\n)⟦([^⟧\n]*)⟧\s*$/;
+const tagIn = t => {
+  if (!t || typeof t !== "object") return t;
+  const n = String(t.notes ?? ""), m = TAG.exec(n);
+  if (m) { const w = m[1].split("·").map(v => v.trim()); t.notes = n.slice(0, m.index).trim(); t.prio = w.includes("عاجلة") ? "عاجلة" : w.includes("مهمة") ? "مهمة" : ""; t.secret = w.includes("سرية"); }
+  else { t.prio = PRANK[t.prio] !== undefined ? t.prio : ""; t.secret = !!t.secret; }
+  return t;
+};
+const tagOut = t => {
+  const o = {...t}, w = [PRANK[o.prio] !== undefined ? o.prio : "", o.secret ? "سرية" : ""].filter(Boolean);
+  delete o.prio; delete o.secret;
+  o.notes = String(o.notes ?? "").replace(TAG, "").trim();
+  if (w.length) o.notes = (o.notes ? o.notes + "\n" : "") + "⟦" + w.join(" · ") + "⟧";
+  return o;
+};
+const shown = t => t.secret ? "مهمة سرية" : t.title;
+const PIC = {"مهمة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg>',
+  "عاجلة": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/></svg>',
+  "عادية": '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>'};
+const LOCK = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-68-56a12,12,0,1,1-12-12A12,12,0,0,1,140,152Z"/></svg>';
+const flags = x => (x.prio || x.secret) ? `<span class="flg">${x.prio === "عاجلة" ? `<span class="fc u">${PIC["عاجلة"]}عاجلة</span>` : x.prio === "مهمة" ? `<span class="fc i">${PIC["مهمة"]}مهمة</span>` : ""}${x.secret ? `<span class="fc s">${LOCK}سرية، لا تُشارك</span>` : ""}</span>` : "";
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const ic = (k, w) => `<span class="ic${w ? " w" : ""}">${IC[k] || ""}</span>`;
@@ -1157,7 +1211,8 @@ const showD = s => { const d = parse(s); return d ? fD.format(d) : "—"; };
 let teamOpen = false;
 const GS = typeof google !== "undefined" && google.script && google.script.run;
 
-let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", undo = null, busy = false;
+let D = BOOT, who = "الكل", req = "الكل", q = "", lane = "قيد التنفيذ", more = false, editing = null, fSt = "", fWho = "", fReq = "", fPrio = "عادية", fSec = false, undo = null, busy = false;
+(D.tasks || []).forEach(tagIn);
 /* designers show in this order: Nader first, Ali last, the others as the sheet lists them (the sheet itself is not changed) */
 (() => {
   const rank = n => { n = String(n || "").trim(); return n === "نادر" ? 0 : n === "علي" ? 2 : 1; };
@@ -1175,7 +1230,9 @@ function call(fn, arg, code) {
   // الرمز يُرسل مرة وحدة فقط (من شاشة الدخول)، وباقي الطلبات تستخدم مفتاح الجهاز
   const k = code || localStorage.getItem("mt-key");
   if (!k) return Promise.reject(new Error("nokey"));
+  if (fn === "apiSave") arg = tagOut(arg);
   return fetch(API, {method: "POST", body: JSON.stringify({fn, arg, k})}).then(x => x.json()).then(d => {
+    if (Array.isArray(d.tasks)) d.tasks.forEach(tagIn);
     if (d.error === "auth") { if (!code && localStorage.getItem("mt-key") === k) lockOut(); throw new Error("auth"); }
     if (d.error) throw new Error(d.error);
     if (d.token) { localStorage.setItem("mt-key", d.token); delete d.token; } // بعد أول دخول بالرمز، الجهاز يحفظ مفتاحه (صالح سنة) بدل الرمز
@@ -1278,7 +1335,8 @@ function _render() {
   $("board").innerHTML = D.statuses.map(s => {
     let a = L.filter(x => x.status === s.k);
     const tot = a.length;
-    a.sort(s.cap ? (x, y) => y.updated - x.updated : (x, y) => (y.date || "").localeCompare(x.date || "") || y.updated - x.updated);
+    const pr = t => PRANK[t.prio] ?? 2;
+    a.sort(s.cap ? (x, y) => y.updated - x.updated : (x, y) => pr(x) - pr(y) || (y.date || "").localeCompare(x.date || "") || y.updated - x.updated);
     const hidden = s.cap && !more && tot > s.cap ? tot - s.cap : 0;
     if (hidden) a = a.slice(0, s.cap);
     const mb = s.cap && tot > s.cap ? `<button class="more" id="moreBtn">${more ? "إخفاء الأقدم" : "عرض المزيد (" + hidden + ")"}</button>` : "";
@@ -1296,8 +1354,8 @@ function card(x) {
   const moves = nz ? `<button class="act mv nx" data-st="${ICK[nz.k]}" data-a="move" data-to="${esc(nz.k)}" title="نقل إلى: ${esc(nz.k)}" aria-label="نقل إلى: ${esc(nz.k)}" style="--c:${nz.bg}">${ic(ICK[nz.k])}<em aria-hidden="true"><svg class="sf ar" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg></em></button>` : "";
   const pk = si >= 1 && si <= 3 ? ks[si - 1] : null, pz = pk && D.statuses.find(z => z.k === pk);
   const back = pz ? `<button class="act mv nx pv" data-st="${ICK[pz.k]}" data-a="move" data-to="${esc(pz.k)}" title="رجوع إلى: ${esc(pz.k)}" aria-label="رجوع إلى: ${esc(pz.k)}" style="--c:${pz.bg}"><em aria-hidden="true"><svg class="sf ar" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></em>${ic(ICK[pz.k])}</button>` : "";
-  return `<article class="tk${open ? " open" : ""}" data-st="${ICK[x.status] || "start"}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
-  <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>
+  return `<article class="tk${open ? " open" : ""}${x.prio === "عاجلة" ? " pu" : ""}${x.secret ? " sc" : ""}" data-st="${ICK[x.status] || "start"}" data-id="${esc(x.id)}" style="--c:${s.bg};--i:${card.i++}">
+  <div class="tm" role="button" tabindex="0" data-a="edit"><span class="ttile">${ic(ICK[x.status] || "start")}</span><div class="tx"><b>${esc(x.title)}</b>${flags(x)}
   <span class="m"><span>${esc(x.who)}</span>${x.req ? `<span class="tag">طلب: ${esc(x.req)}</span>` : ""}<span class="${late(x) ? "late" : ""}">${ic("date")}${esc(showD(x.date))}</span></span></div></div>
   <div class="acts"><button class="act nb${lines.length ? " has" : ""}" data-a="note" aria-expanded="${open}" title="الملاحظات" aria-label="الملاحظات">${ic("notes")}${lines.length ? `<i>${lines.length}</i>` : ""}</button>
   ${back}${moves}<span class="tools2"><button type="button" class="cb" data-a="who" title="نقل المهمة لمصمم آخر" aria-label="نقل المهمة لمصمم آخر"><svg class="sf" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M253.66,133.66l-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L216,132.69V128A88,88,0,0,0,56.49,76.67a8,8,0,0,1-13-9.34A104,104,0,0,1,232,128v4.69l10.34-10.35a8,8,0,0,1,11.32,11.32Zm-41.18,55A104,104,0,0,1,24,128v-4.69L13.66,133.66A8,8,0,0,1,2.34,122.34l24-24a8,8,0,0,1,11.32,0l24,24a8,8,0,0,1-11.32,11.32L40,123.31V128a87.62,87.62,0,0,0,22.24,58.41A79.66,79.66,0,0,1,98.3,157.66a48,48,0,1,1,59.4,0,79.59,79.59,0,0,1,36.08,28.78,89.68,89.68,0,0,0,5.71-7.11,8,8,0,0,1,13,9.34ZM128,152a32,32,0,1,0-32-32A32,32,0,0,0,128,152Zm0,64a88.2,88.2,0,0,0,53.92-18.49,64,64,0,0,0-107.84,0A87.57,87.57,0,0,0,128,216Z"/></svg></button><button type="button" class="cb del" data-a="delq" title="حذف المهمة" aria-label="حذف المهمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/></svg><span>تأكيد الحذف</span></button></span></div>
@@ -1321,6 +1379,13 @@ function setSt(k) {
   $("fSt").innerHTML = D.statuses.map(s => `<button type="button" data-k="${esc(s.k)}" aria-pressed="${s.k === k}" style="--c:${s.bg};--t:${s.fg}">${ic(ICK[s.k], s.k === k && s.fg === "#FFFFFF")}${esc(s.k)}</button>`).join("");
 }
 $("fSt").onclick = e => { const b = e.target.closest("button"); if (b) setSt(b.dataset.k); };
+function setPrio(k) {
+  fPrio = PRIO.includes(k) ? k : "عادية";
+  $("fPrio").innerHTML = PRIO.map(p => `<button type="button" data-k="${p}" aria-pressed="${p === fPrio}" style="--c:${PCOL[p]}">${PIC[p]}${p}</button>`).join("");
+}
+$("fPrio").onclick = e => { const b = e.target.closest("button"); if (b) setPrio(b.dataset.k); };
+function setSec(v) { fSec = !!v; $("fSec").setAttribute("aria-pressed", String(fSec)); }
+$("fSec").onclick = () => setSec(!fSec);
 function openF(x) {
   editing = x ? x.id : null;
   $("fTitleH").textContent = x ? "تفاصيل المهمة" : "مهمة جديدة";
@@ -1332,6 +1397,7 @@ function openF(x) {
   $("fDate").value = x ? (x.date || D.today) : D.today;
   setSt(x ? x.status : (D.sidebar ? D.statuses[0].k : (lane === "تم التسليم" || lane === "متوقف" ? D.statuses[0].k : lane)));
   $("fNotes").value = x ? x.notes : "";
+  setPrio(x && x.prio ? x.prio : "عادية"); setSec(x ? x.secret : false);
   $("fMeta").innerHTML = x && x.updated ? ic("time") + "آخر تحديث: " + esc(fT.format(new Date(x.updated))) : "";
   $("delBtn").style.display = x ? "" : "none";
   $("sheet").classList.add("on"); $("dim").classList.add("on"); $("fabs").classList.add("hide"); $("sheet").setAttribute("aria-hidden", "false");
@@ -1344,7 +1410,7 @@ async function save() {
   const title = $("fTitle").value.trim();
   if (!title) { $("fTitle").focus(); return; }
   const r = fReq === OTHER ? ($("fReqOther").value.trim() || OTHER) : fReq;
-  const o = {id: editing || "", title, who: fWho, req: r, date: $("fDate").value, status: fSt, notes: $("fNotes").value.trim()};
+  const o = {id: editing || "", title, who: fWho, req: r, date: $("fDate").value, status: fSt, notes: $("fNotes").value.trim(), prio: fPrio === "عادية" ? "" : fPrio, secret: fSec};
   $("saveBtn").disabled = true; $("saveBtn").textContent = "جارٍ الحفظ…";
   try {
     const nd = await call("apiSave", o); flashId = o.id || (nd.tasks.slice().sort((x, y) => y.updated - x.updated)[0] || {}).id; Object.assign(D, {tasks: nd.tasks, team: nd.team, requesters: nd.requesters});
@@ -1418,7 +1484,7 @@ function drawRep() {
   h += `</tbody></table></div></div>`;
   r.names.forEach(n => { const a = r.by[n]; if (!a.length) return;
     h += `<div class="rsec"><h4>${esc(n || "بدون مصمم")} <small>${a.length} مهمة</small></h4><div class="rtw"><table class="rt"><thead><tr><th>المهمة</th><th>الحالة</th><th class="n">التاريخ</th><th>طلب من</th></tr></thead><tbody>` +
-      a.map(t => { const s = stOf(t.status); return `<tr><td>${esc(t.title)}</td><td style="white-space:nowrap"><span class="dot" style="background:${s.bg}"></span>${esc(s.k)}</td><td class="n">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`; }).join("") +
+      a.map(t => { const s = stOf(t.status); return `<tr><td>${t.secret ? `<span class="rlk">${LOCK}</span>` : ""}${esc(shown(t))}</td><td style="white-space:nowrap"><span class="dot" style="background:${s.bg}"></span>${esc(s.k)}</td><td class="n">${esc(t.date || "–")}</td><td>${esc(t.req || "–")}</td></tr>`; }).join("") +
       `</tbody></table></div></div>`; });
   $("repOut").innerHTML = h;
 }
@@ -1527,7 +1593,7 @@ async function buildPdf(name) {
   r.names.forEach(nm => { const a = r.by[nm]; if (!a.length) return;
     head(nm || "بدون مصمم", a.length + " مهمة");
     table([{ t: "المهمة", w: 0.46, wrap: 1 }, { t: "الحالة", w: 0.2, wrap: 1 }, { t: "التاريخ", w: 0.14, n: 1, ltr: 1 }, { t: "طلب من", w: 0.2, wrap: 1 }],
-      a.map(t => ({ cells: [t.title || "–", t.status || "–", t.date || "–", t.req || "–"] })));
+      a.map(t => ({ cells: [shown(t) || "–", t.status || "–", t.date || "–", t.req || "–"] })));
   });
   flush();
   doc.setProperties({ title: name.replace(/\.pdf$/, "") });
@@ -1555,7 +1621,6 @@ async function repPdf() {
     downloadPdf(f); repBtn("حفظ PDF"); toast("تم حفظ التقرير");
   } catch (err) { repBtn("حفظ PDF"); toast("تعذّر تجهيز الملف، جرّب مرة ثانية"); }
 }
-window.__t = {showRep};
 let aKind = "designer";
 function openAdd(kind) {
   aKind = kind; $("adT").textContent = kind === "designer" ? "إضافة مصمم" : "إضافة مشرف";
@@ -1793,7 +1858,7 @@ function demoCall(fn, arg) {
   const canSys = "Notification" in window;
   const esc = v => String(v ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   let snap = null; try { snap = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", t.title || "", t.who || ""]; }); return o; };
+  const pack = ts => { const o = {}; (ts || []).forEach(t => { if (t && t.id) o[t.id] = [t.status || "", (t.secret ? "مهمة سرية" : t.title) || "", t.who || "", t.prio || ""]; }); return o; };
   const sysOn = () => canSys && Notification.permission === "granted" && localStorage.getItem(ON) === "1";
   /* the background check keeps running in a hidden tab only when system notifications are on */
   const setBg = () => { window.mtBg = sysOn(); };
@@ -1844,8 +1909,8 @@ function demoCall(fn, arg) {
     if (!old || fn !== "apiGet") return;
     const out = [];
     for (const id in cur) {
-      const [st, title, who] = cur[id], o = old[id];
-      if (!o) out.push({t: "مهمة جديدة", b: title + (who ? " · " + who : "") + " · " + st});
+      const [st, title, who, pr] = cur[id], o = old[id];
+      if (!o) out.push({t: pr === "عاجلة" ? "مهمة عاجلة جديدة" : "مهمة جديدة", b: title + (who ? " · " + who : "") + " · " + st});
       else if (o[0] !== st) out.push({t: "تغيّرت حالة مهمة", b: title + ": " + o[0] + " ← " + st});
     }
     notify(out);
@@ -2195,6 +2260,5 @@ ${on ? "" : can ? `<p class="sub">اضغط "فعّل التنبيهات" واس�
 }
 </script>
 
-<script>/* TEST ONLY */addEventListener("load",()=>setTimeout(()=>{const d=document.querySelector("#notifDlg,[role=dialog]:not([hidden])");__t.showRep();},1200));</script>
-</body>
+<script>setTimeout(()=>{try{document.querySelector(".tk[data-id=\"p1\"] .tm").click()}catch(e){}},1500)</script></body>
 </html>
